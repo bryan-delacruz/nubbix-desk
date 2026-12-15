@@ -1,0 +1,27 @@
+# Credenciales: nunca se suben. Solo se versiona .env.example
+.env
+
+# Entorno virtual
+.venv/
+
+# Datos generados: índice vectorial y bases de tickets (se regeneran con ingest y seed)
+data/chroma/
+data/*.db
+
+# Python y pytest
+__pycache__/
+*.pyc
+.coverage
+.pytest_cache/
+
+# Sistema y editor
+.DS_Store
+.vscode/
+.idea/
+
+# Corridas parciales de evals
+evals/results/*_partial.json
+
+# Material local del curso
+consigna/
+.claude/
