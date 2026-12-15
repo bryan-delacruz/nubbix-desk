@@ -1,0 +1,42 @@
+"""Orquestador: clasifica la intención y elige los dominios, con salida validada.
+
+El modelo devuelve JSON con esquema (structured output) y Pydantic lo valida: un dominio que
+no existe o una ruta incoherente no llegan al grafo. Si la salida es inválida se reintenta
+una vez; si vuelve a fallar, la consulta se corta con stop_reason "error".
+"""
+
+from dataclasses import dataclass
+
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import HumanMessage, SystemMessage
+
+from src.domain.models import Prompt, RouteDecision, Usage
+from src.infrastructure.chat_model import usage_of
+
+MAX_ATTEMPTS = 2
+
+
+@dataclass(frozen=True)
+class RouterResult:
+    decision: RouteDecision | None
+    usages: list[Usage]
+
+
+class Router:
+    def __init__(self, llm: BaseChatModel, model_name: str, prompt: Prompt):
+        self.llm = llm.with_structured_output(RouteDecision, method="json_schema", include_raw=True)
+        self.model_name = model_name
+        self.prompt = prompt
+
+    async def classify(self, query: str, history: str = "", config=None) -> RouterResult:
+        messages = [SystemMessage(self.prompt.system), HumanMessage(self.prompt.user.format(query=query, history=history))]
+        usages = []
+        for _ in range(MAX_ATTEMPTS):
+            try:
+                result = await self.llm.ainvoke(messages, config)
+            except Exception:  # noqa: BLE001 - error de API o de validación: se reintenta una vez
+                continue
+            usages.append(usage_of(result["raw"], self.model_name))
+            if isinstance(result.get("parsed"), RouteDecision):
+                return RouterResult(result["parsed"], usages)
+        return RouterResult(None, usages)
