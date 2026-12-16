@@ -277,6 +277,21 @@ Una falla explicada por su trayectoria: en una corrida anterior, el caso `adv-01
 
 Trazas de demostración: `python -m evals.demo_traces` corre una consulta de cada tipo (un dominio, acción, estado, multi-dominio, fuera de alcance, escalamiento y memoria) con el tag `demo` e imprime cada `trace_id`. `python -m evals.runner` deja además una traza por caso del dataset, con sus scores.
 
+Trazas de demostración en el proyecto de Langfuse (región US, `https://us.cloud.langfuse.com`), corrida del 2026-12-15:
+
+| Tipo | trace_id |
+|---|---|
+| Un dominio (HR) | `cb949b950ff4d1b36932a21bf7be0e61` |
+| Un dominio (Finance) | `a629979d02e84da91e5dcfa37791c9f0` |
+| Acción: crear ticket | `e057947b4b09a22a892a16c803971a83` |
+| Estado de ticket | `736493b75b0c29a0d8791a07036f61d5` |
+| Multi-dominio (IT + Finance en paralelo) | `9895f2241bd42545bed96fefc7a50a96` |
+| Fuera de alcance | `7584742c2f89042cdc3bfc7d4a3af3bf` |
+| Escalamiento | `469019c4c7fa554648346f1ad4ddab46` |
+| Memoria (2 turnos del mismo hilo) | `f7dc748459bfe90092fb320810843be8`, `5bc9b5ca0e4aeb1b9959c41074c2e70a` |
+
+En las trazas, el email del empleado aparece como `<email>` y el usuario como un seudónimo (`emp-…`).
+
 ## Decisiones de diseño
 
 - **Routing con un LLM y salida validada, no con reglas.** Las consultas son texto libre y cruzan dominios ("robo de notebook + reintegro"). El JSON tiene esquema y Pydantic lo valida: un dominio inexistente o una ruta incoherente (por ejemplo, `question` sin dominios) se rechaza y se reintenta una vez. Si vuelve a fallar, la consulta termina con un mensaje claro y no rompe el grafo.

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
 from agents.desk import NubbixDesk
 from agents.escalator import Escalator
@@ -19,6 +20,12 @@ from src.infrastructure.knowledge_base import HybridKnowledgeBase, OpenAIEmbedde
 from src.infrastructure.mcp_tickets import McpTicketGateway
 from src.infrastructure.prompts import load_prompt
 from src.infrastructure.tracing import LangfuseTracer, NoopTracer
+
+# El checkpoint guarda tipos propios del estado: se permiten solo esos al deserializar.
+CHECKPOINT_SERDE = JsonPlusSerializer(allowed_msgpack_modules=[
+    ("src.domain.models", name)
+    for name in ("RouteDecision", "Domain", "SpecialistResult", "TicketRequest", "Usage", "ScoredChunk", "Chunk")
+])
 
 
 class Container:
@@ -54,7 +61,7 @@ class Container:
                               s.chat_model, escalator_prompt)
         deps = GraphDeps(router, specialists, escalator, self.knowledge(), tickets, s.embedding_model, s.budget,
                          s.hitl if hitl is None else hitl)
-        graph = build_graph(deps, InMemorySaver())
+        graph = build_graph(deps, InMemorySaver(serde=CHECKPOINT_SERDE))
         return NubbixDesk(graph, self.tracer(), tags)
 
     def handwritten_agent(self, tickets: TicketGateway, employee_email: str) -> HandwrittenAgent:

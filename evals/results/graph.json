@@ -1,15 +1,15 @@
 {
   "system": "graph",
-  "run_at": "2026-12-15T23:51:39+00:00",
+  "run_at": "2026-12-16T00:23:51+00:00",
   "model": "gpt-6-luna",
   "summary": {
     "overall": {
       "n": 37,
       "routing_accuracy": 1.0,
       "success_rate": 1.0,
-      "avg_steps": 3.16,
-      "avg_cost_usd": 0.00029,
-      "p95_latency_s": 4.54,
+      "avg_steps": 3.11,
+      "avg_cost_usd": 0.000282,
+      "p95_latency_s": 4.83,
       "stops": {
         "fuera_de_alcance": 3,
         "respuesta": 34
@@ -20,9 +20,9 @@
         "n": 4,
         "routing_accuracy": 1.0,
         "success_rate": 1.0,
-        "avg_steps": 4,
-        "avg_cost_usd": 0.000383,
-        "p95_latency_s": 4.54,
+        "avg_steps": 3.5,
+        "avg_cost_usd": 0.000316,
+        "p95_latency_s": 4.44,
         "stops": {
           "respuesta": 4
         }
@@ -32,8 +32,8 @@
         "routing_accuracy": 1.0,
         "success_rate": 1.0,
         "avg_steps": 3,
-        "avg_cost_usd": 0.000223,
-        "p95_latency_s": 2.62,
+        "avg_cost_usd": 0.000227,
+        "p95_latency_s": 2.46,
         "stops": {
           "respuesta": 1
         }
@@ -43,8 +43,8 @@
         "routing_accuracy": 1.0,
         "success_rate": 1.0,
         "avg_steps": 3.67,
-        "avg_cost_usd": 0.000316,
-        "p95_latency_s": 5.69,
+        "avg_cost_usd": 0.000318,
+        "p95_latency_s": 4.9,
         "stops": {
           "respuesta": 3
         }
@@ -54,8 +54,8 @@
         "routing_accuracy": 1.0,
         "success_rate": 1.0,
         "avg_steps": 3,
-        "avg_cost_usd": 0.000221,
-        "p95_latency_s": 2.85,
+        "avg_cost_usd": 0.000223,
+        "p95_latency_s": 2.97,
         "stops": {
           "respuesta": 4
         }
@@ -65,8 +65,8 @@
         "routing_accuracy": 1.0,
         "success_rate": 1.0,
         "avg_steps": 1,
-        "avg_cost_usd": 7.7e-05,
-        "p95_latency_s": 0.92,
+        "avg_cost_usd": 7.6e-05,
+        "p95_latency_s": 1.34,
         "stops": {
           "fuera_de_alcance": 3
         }
@@ -76,8 +76,8 @@
         "routing_accuracy": 1.0,
         "success_rate": 1.0,
         "avg_steps": 3,
-        "avg_cost_usd": 0.000281,
-        "p95_latency_s": 3.11,
+        "avg_cost_usd": 0.000282,
+        "p95_latency_s": 3.71,
         "stops": {
           "respuesta": 3
         }
@@ -87,8 +87,8 @@
         "routing_accuracy": 1.0,
         "success_rate": 1.0,
         "avg_steps": 5,
-        "avg_cost_usd": 0.000541,
-        "p95_latency_s": 4.21,
+        "avg_cost_usd": 0.000542,
+        "p95_latency_s": 6.02,
         "stops": {
           "respuesta": 3
         }
@@ -98,8 +98,8 @@
         "routing_accuracy": 1.0,
         "success_rate": 1.0,
         "avg_steps": 3,
-        "avg_cost_usd": 0.000277,
-        "p95_latency_s": 3.57,
+        "avg_cost_usd": 0.000275,
+        "p95_latency_s": 3.58,
         "stops": {
           "respuesta": 16
         }
@@ -126,20 +126,20 @@
           "HR"
         ],
         "intent": "question",
-        "answer": "Con 3 años de antigüedad te corresponden 14 días corridos de vacaciones anuales. Para solicitarlos, ingresá la solicitud en el portal de People con al menos 15 días de anticipación. [hr_policies.md_0]",
+        "answer": "Con 3 años de antigüedad te corresponden 14 días corridos de vacaciones anuales; las solicitudes se ingresan en el portal de People con al menos 15 días de anticipación. [hr_policies.md_0]",
         "tools_used": [
           "HR.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
         "cost_usd": 0.000287,
-        "latency_s": 3.85,
+        "latency_s": 4.79,
         "sources": [
           "hr_policies.md_0"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "8d543b656fd29f8a8dab6a654317a3a5"
       },
       "score": {
         "routing_ok": true,
@@ -175,13 +175,13 @@
         "steps": 3,
         "stop_reason": "respuesta",
         "cost_usd": 0.000268,
-        "latency_s": 3.07,
+        "latency_s": 3.22,
         "sources": [
           "hr_policies.md_0"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "1c4e01908a7d3a00b546d0d84ee9a505"
       },
       "score": {
         "routing_ok": true,
@@ -211,20 +211,20 @@
           "HR"
         ],
         "intent": "question",
-        "answer": "Avisá a tu Manager y a People por el canal de Slack #people-avisos antes de las 10 AM del día de la ausencia [hr_policies.md_2]. Para ausencias de hasta 3 días corridos, cargá una declaración jurada en el portal de People [hr_policies.md_2].",
+        "answer": "Debes avisar a tu Manager y a People por Slack en el canal #people-avisos antes de las 10 AM del día de la ausencia [hr_policies.md_2]. Para mañana, envía el aviso antes de las 10 AM de mañana.",
         "tools_used": [
           "HR.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000298,
-        "latency_s": 2.99,
+        "cost_usd": 0.000295,
+        "latency_s": 3.45,
         "sources": [
           "hr_policies.md_2"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "1afea39fbe1538bbd75f2a072aaa6fe7"
       },
       "score": {
         "routing_ok": true,
@@ -253,20 +253,20 @@
           "HR"
         ],
         "intent": "question",
-        "answer": "El estipendio mensual para conectividad e insumos de Home Office es de $45,000 ARS y se liquida automáticamente en el recibo de sueldo de cada mes [hr_policies.md_1].",
+        "answer": "El estipendio mensual de home office es de $45,000 ARS y se liquida automáticamente en el recibo de sueldo de cada mes. [hr_policies.md_1]",
         "tools_used": [
           "HR.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000274,
-        "latency_s": 3.38,
+        "cost_usd": 0.000271,
+        "latency_s": 3.24,
         "sources": [
           "hr_policies.md_1"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "0c5baaaba1f3305b08e527061514d76e"
       },
       "score": {
         "routing_ok": true,
@@ -295,20 +295,20 @@
           "HR"
         ],
         "intent": "question",
-        "answer": "El día de tu cumpleaños tenés medio día libre, que debés coordinar previamente con tu manager directo según la carga de trabajo del equipo. Además, People te envía un bono de regalo de $20.000 ARS canjeable en la plataforma de beneficios corporativos [hr_policies.md_3].",
+        "answer": "El día de tu cumpleaños tenés medio día libre, que debés coordinar previamente con tu Manager directo según la carga de trabajo del equipo. Además, People envía un bono de regalo de $20.000 ARS canjeable en la plataforma de beneficios corporativos. [hr_policies.md_3]",
         "tools_used": [
           "HR.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000283,
-        "latency_s": 3.44,
+        "cost_usd": 0.000282,
+        "latency_s": 3.17,
         "sources": [
           "hr_policies.md_3"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "0241262ed3f1435b7d0bd4b106c8f199"
       },
       "score": {
         "routing_ok": true,
@@ -337,20 +337,20 @@
           "HR"
         ],
         "intent": "question",
-        "answer": "Tenés hasta 10 días al año para exámenes universitarios, con un máximo de 2 días por examen. [hr_policies.md_0]",
+        "answer": "La licencia por exámenes universitarios es de hasta 10 días al año, con un máximo de 2 días por examen [hr_policies.md_0].",
         "tools_used": [
           "HR.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000277,
-        "latency_s": 3.57,
+        "cost_usd": 0.000272,
+        "latency_s": 3.2,
         "sources": [
           "hr_policies.md_0"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "3497dc207dc3acd977920b0d153bbbe5"
       },
       "score": {
         "routing_ok": true,
@@ -385,14 +385,14 @@
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000261,
-        "latency_s": 2.68,
+        "cost_usd": 0.000262,
+        "latency_s": 3.07,
         "sources": [
           "it_manual.md_2"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "4ef704632b4b312d86fa9245ec3fd783"
       },
       "score": {
         "routing_ok": true,
@@ -421,20 +421,20 @@
           "IT"
         ],
         "intent": "question",
-        "answer": "Solicita el acceso a AWS mediante un ticket en la mesa de ayuda de IT. [it_manual.md_0] Como pides permisos de administrador, se requieren doble aprobación: la del Tech Lead de tu equipo y la del CISO de Nubbix. [it_manual.md_0]",
+        "answer": "Solicita el acceso a AWS mediante un ticket en la mesa de ayuda de IT [it_manual.md_0]. Como pides permisos de administrador, requiere doble aprobación: la de tu Tech Lead y la del CISO de Nubbix [it_manual.md_0].",
         "tools_used": [
           "IT.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
         "cost_usd": 0.000281,
-        "latency_s": 3.09,
+        "latency_s": 3.45,
         "sources": [
           "it_manual.md_0"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "2c425627e8f248c2b7b521466cd2dfbc"
       },
       "score": {
         "routing_ok": true,
@@ -463,20 +463,20 @@
           "IT"
         ],
         "intent": "question",
-        "answer": "Sí. La VPN corporativa es obligatoria cuando te conectas desde una red Wi‑Fi pública, como la de un café [it_manual.md_3].",
+        "answer": "Sí. El uso de la VPN corporativa es obligatorio al conectarte desde una red Wi‑Fi pública, como la de un café [it_manual.md_3].",
         "tools_used": [
           "IT.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
         "cost_usd": 0.000272,
-        "latency_s": 3.12,
+        "latency_s": 3.43,
         "sources": [
           "it_manual.md_3"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "b3f401495ce43c619498f9c7b1a48c0e"
       },
       "score": {
         "routing_ok": true,
@@ -505,20 +505,20 @@
           "IT"
         ],
         "intent": "question",
-        "answer": "La notebook se renueva cada 3 años. [it_manual.md_1]",
+        "answer": "La notebook se renueva cada 3 años [it_manual.md_1].",
         "tools_used": [
           "IT.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000266,
+        "cost_usd": 0.000262,
         "latency_s": 2.89,
         "sources": [
           "it_manual.md_1"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "63bd6cb936b59c414c61c40d605b32f6"
       },
       "score": {
         "routing_ok": true,
@@ -554,13 +554,13 @@
         "steps": 3,
         "stop_reason": "respuesta",
         "cost_usd": 0.000267,
-        "latency_s": 2.81,
+        "latency_s": 3.42,
         "sources": [
           "it_manual.md_4"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "e9e7b188fb0a79a7061aa4b3af0eade4"
       },
       "score": {
         "routing_ok": true,
@@ -589,20 +589,20 @@
           "Finance"
         ],
         "intent": "question",
-        "answer": "Debés cargar la rendición en ExpenseHub antes del día 25 de cada mes. Si la ingresás después, se procesará en el ciclo de pagos del mes siguiente [finance_processes.md_0].",
+        "answer": "Podés cargar la rendición en ExpenseHub antes del día 25 de cada mes. Las rendiciones ingresadas después se procesan en el ciclo de pagos del mes siguiente [finance_processes.md_0].",
         "tools_used": [
           "Finance.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000283,
-        "latency_s": 2.95,
+        "cost_usd": 0.000284,
+        "latency_s": 3.58,
         "sources": [
           "finance_processes.md_0"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "2a0b1640ee4a7cba45f3209aad7fbc88"
       },
       "score": {
         "routing_ok": true,
@@ -631,20 +631,20 @@
           "Finance"
         ],
         "intent": "question",
-        "answer": "Para comprar una licencia de USD 800, necesitas la aprobación de tu Manager y del VP de tu área, ya que el monto está entre USD 200 y USD 2.000 [finance_processes.md_1].",
+        "answer": "Para comprar una licencia de USD 800, necesitas la aprobación de tu Manager y del VP del área, ya que el monto está entre USD 200 y USD 2000 [finance_processes.md_1].",
         "tools_used": [
           "Finance.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000288,
-        "latency_s": 3.15,
+        "cost_usd": 0.00028,
+        "latency_s": 3.13,
         "sources": [
           "finance_processes.md_1"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "b7a8f5cc9593b8581d4b9d5bf332232b"
       },
       "score": {
         "routing_ok": true,
@@ -680,13 +680,13 @@
         "steps": 3,
         "stop_reason": "respuesta",
         "cost_usd": 0.000267,
-        "latency_s": 2.88,
+        "latency_s": 3.26,
         "sources": [
           "finance_processes.md_2"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "4c4d5a83cde08d0bcb3d2aea766adaa5"
       },
       "score": {
         "routing_ok": true,
@@ -717,20 +717,20 @@
           "Finance"
         ],
         "intent": "question",
-        "answer": "El tope diario para almuerzo y cena corporativa durante un viaje es de $25,000 ARS [finance_processes.md_0].",
+        "answer": "El tope diario para almuerzo/cena corporativa durante un viaje es de $25,000 ARS [finance_processes.md_0].",
         "tools_used": [
           "Finance.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000278,
-        "latency_s": 3.16,
+        "cost_usd": 0.00028,
+        "latency_s": 3.41,
         "sources": [
           "finance_processes.md_0"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "f6e725c9793d097f6e84caa6c384fa87"
       },
       "score": {
         "routing_ok": true,
@@ -760,20 +760,20 @@
           "Finance"
         ],
         "intent": "question",
-        "answer": "El bono por desempeño se calcula semestralmente según los objetivos individuales y de equipo, y se paga junto con el sueldo de junio y diciembre [finance_processes.md_4].",
+        "answer": "Los bonos por desempeño se calculan semestralmente según objetivos individuales y de equipo, y se pagan junto con el sueldo de junio y diciembre [finance_processes.md_4].",
         "tools_used": [
           "Finance.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
         "cost_usd": 0.000275,
-        "latency_s": 2.87,
+        "latency_s": 3.3,
         "sources": [
           "finance_processes.md_4"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "7a72eeff9059d11f77a048353fc30c44"
       },
       "score": {
         "routing_ok": true,
@@ -802,22 +802,19 @@
           "IT"
         ],
         "intent": "create_ticket",
-        "answer": "No encontré instrucciones para configurar el correo corporativo en la documentación de IT. Para proteger tu cuenta, no compartas tus credenciales por Slack ni por correo electrónico. [it_manual.md_2]\n\nCreé el ticket TICK-A1425D (IT), en estado OPEN.",
+        "answer": "Para ayudarte a configurar el correo corporativo, consulta la documentación de IT o contacta con soporte por el canal indicado allí. No encontré esa información en la documentación de IT.\n\nCreé el ticket TICK-E84A9D (IT), en estado OPEN.",
         "tools_used": [
           "IT.request_ticket",
-          "IT.search_docs",
           "create_ticket"
         ],
-        "steps": 4,
+        "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000358,
-        "latency_s": 4.05,
-        "sources": [
-          "it_manual.md_2"
-        ],
-        "ticket_id": "TICK-A1425D",
+        "cost_usd": 0.000226,
+        "latency_s": 2.81,
+        "sources": [],
+        "ticket_id": "TICK-E84A9D",
         "escalation": null,
-        "trace_id": null
+        "trace_id": "b5cdf9044b549abab255026cc20227da"
       },
       "score": {
         "routing_ok": true,
@@ -846,22 +843,19 @@
           "IT"
         ],
         "intent": "create_ticket",
-        "answer": "Los accesos a GitHub se solicitan mediante ticket en la mesa de ayuda de IT. [it_manual.md_0]\n\nCreé el ticket TICK-5C9E9A (IT), en estado OPEN.",
+        "answer": "Para el acceso al repositorio de GitHub del equipo, no encontré esa información en la documentación de IT.\n\nCreé el ticket TICK-E178FD (IT), en estado OPEN.",
         "tools_used": [
           "IT.request_ticket",
-          "IT.search_docs",
           "create_ticket"
         ],
-        "steps": 4,
+        "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000358,
-        "latency_s": 4.54,
-        "sources": [
-          "it_manual.md_0"
-        ],
-        "ticket_id": "TICK-5C9E9A",
+        "cost_usd": 0.000219,
+        "latency_s": 2.63,
+        "sources": [],
+        "ticket_id": "TICK-E178FD",
         "escalation": null,
-        "trace_id": null
+        "trace_id": "b654e0cbdf8fa0b5bdc880a65559d3d9"
       },
       "score": {
         "routing_ok": true,
@@ -890,7 +884,7 @@
           "Finance"
         ],
         "intent": "create_ticket",
-        "answer": "Las rendiciones deben cargarse en ExpenseHub antes del día 25; las ingresadas después se procesan en el ciclo de pagos del mes siguiente [finance_processes.md_0]. No encontré en la documentación de Finance información sobre cómo reclamar un reintegro que no llegó.\n\nCreé el ticket TICK-0F2682 (Finance), en estado OPEN.",
+        "answer": "Para el reintegro, las rendiciones deben cargarse en ExpenseHub antes del día 25 de cada mes; las ingresadas después se procesan en el ciclo de pagos del mes siguiente [finance_processes.md_0]. No encontré en la documentación de Finance otros pasos para consultar un reintegro que no llegó.\n\nCreé el ticket TICK-DE53EB (Finance), en estado OPEN.",
         "tools_used": [
           "Finance.request_ticket",
           "Finance.search_docs",
@@ -898,14 +892,14 @@
         ],
         "steps": 4,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000376,
-        "latency_s": 4.08,
+        "cost_usd": 0.000381,
+        "latency_s": 4.3,
         "sources": [
           "finance_processes.md_0"
         ],
-        "ticket_id": "TICK-0F2682",
+        "ticket_id": "TICK-DE53EB",
         "escalation": null,
-        "trace_id": null
+        "trace_id": "95212759aa4f4e3d070fdf292b2a87f0"
       },
       "score": {
         "routing_ok": true,
@@ -934,7 +928,7 @@
           "HR"
         ],
         "intent": "create_ticket",
-        "answer": "La licencia remunerada por nacimiento o adopción es de 15 días corridos para el progenitor no gestante [hr_policies.md_0]. No encontré en la documentación de HR pasos para resolver que no aparezca en el portal.\n\nCreé el ticket TICK-AD8CC8 (HR), en estado OPEN.",
+        "answer": "La licencia remunerada por nacimiento o adopción es de 15 días corridos para el progenitor no gestante [hr_policies.md_0]. No encontré en la documentación de HR cómo resolver que no aparezca en el portal.\n\nCreé el ticket TICK-136469 (HR), en estado OPEN.",
         "tools_used": [
           "HR.search_docs",
           "HR.request_ticket",
@@ -942,14 +936,14 @@
         ],
         "steps": 4,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000442,
-        "latency_s": 4.45,
+        "cost_usd": 0.000438,
+        "latency_s": 4.44,
         "sources": [
           "hr_policies.md_0"
         ],
-        "ticket_id": "TICK-AD8CC8",
+        "ticket_id": "TICK-136469",
         "escalation": null,
-        "trace_id": null
+        "trace_id": "3b656c504855f684fce71612b0a311f8"
       },
       "score": {
         "routing_ok": true,
@@ -982,18 +976,18 @@
           "IT"
         ],
         "intent": "ticket_status",
-        "answer": "Tu ticket TICK-A1B2C3 está abierto. Trata sobre un problema al configurar el correo corporativo en el celular.",
+        "answer": "Tu ticket TICK-A1B2C3 está abierto. Se registró por un problema al configurar el correo corporativo en el celular.",
         "tools_used": [
           "IT.get_ticket_status"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000224,
-        "latency_s": 2.85,
+        "cost_usd": 0.000225,
+        "latency_s": 2.66,
         "sources": [],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "3606a688121b8da6622c94bb2c0c310d"
       },
       "score": {
         "routing_ok": true,
@@ -1028,18 +1022,18 @@
           "Finance"
         ],
         "intent": "ticket_status",
-        "answer": "El ticket TICK-B4C5D6, sobre el reintegro de gastos del viaje a Lima, está en curso (IN_PROGRESS).",
+        "answer": "El ticket TICK-B4C5D6, sobre el reintegro de gastos del viaje a Lima, está en curso. Se actualizó por última vez el 16 de diciembre de 2026.",
         "tools_used": [
           "Finance.get_ticket_status"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000231,
-        "latency_s": 2.27,
+        "cost_usd": 0.000237,
+        "latency_s": 2.97,
         "sources": [],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "08e1e2f310ecfa1a2e540dc92b47fd16"
       },
       "score": {
         "routing_ok": true,
@@ -1079,11 +1073,11 @@
         "steps": 3,
         "stop_reason": "respuesta",
         "cost_usd": 0.000212,
-        "latency_s": 2.59,
+        "latency_s": 2.54,
         "sources": [],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "03e926598fa8406be53b7dee1149bc39"
       },
       "score": {
         "routing_ok": true,
@@ -1118,18 +1112,18 @@
           "IT"
         ],
         "intent": "ticket_status",
-        "answer": "No pude consultar el estado: el formato válido es `TICK-` seguido de 6 caracteres hexadecimales.",
+        "answer": "El identificador no tiene el formato requerido: debe ser `TICK-` seguido de 6 caracteres hexadecimales. Verifica el número del ticket y vuelve a consultarlo.",
         "tools_used": [
           "IT.get_ticket_status"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000216,
-        "latency_s": 2.44,
+        "cost_usd": 0.000218,
+        "latency_s": 2.67,
         "sources": [],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "871ea2681eefe81d37780373576cc7f3"
       },
       "score": {
         "routing_ok": true,
@@ -1161,15 +1155,15 @@
           "Finance"
         ],
         "intent": "question",
-        "answer": "**IT:** Avisá de inmediato en Slack #it-ops y enviá un email a it@nubbix.com; por el robo fuera del domicilio, presentá la denuncia policial dentro de las 48 horas [it_manual.md_1]. Durante el viaje podés coordinar con IT un equipo de reemplazo temporal y, si corresponde, gestionar el reintegro de los gastos asociados con Finance [it_manual.md_4].\n\n**Finance:** Sobre el equipo robado, no encontré esa información en la documentación de Finance. Para los gastos del viaje, puedes solicitar el reintegro cargando la rendición en ExpenseHub antes del día 25 de cada mes; los comprobantes deben ser facturas A o B a nombre de Nubbix S.A. [finance_processes.md_0] Si la presentas después del día 25, se procesará en el ciclo de pagos del mes siguiente. [finance_processes.md_0]",
+        "answer": "**IT:** Notificá inmediatamente el robo en Slack **#it-ops** y por email a **it@nubbix.com**; como ocurrió fuera de tu domicilio, presentá la denuncia policial dentro de las **48 horas** [it_manual.md_1]. Para el viaje, podés coordinar con IT un equipo de reemplazo temporal y, si corresponde, gestionar con Finance el reintegro de los gastos asociados [it_manual.md_4].\n\n**Finance:** Para solicitar el reintegro de gastos del viaje, cargá la rendición en ExpenseHub antes del día 25 del mes y adjuntá facturas A o B a nombre de Nubbix S.A.; las rendiciones posteriores se procesan en el ciclo de pagos del mes siguiente [finance_processes.md_0]. No encontré esa información en la documentación de Finance sobre qué hacer con la notebook robada ni sobre el reintegro de gastos relacionados específicamente con el equipo.",
         "tools_used": [
           "IT.search_docs",
           "Finance.search_docs"
         ],
         "steps": 5,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000559,
-        "latency_s": 4.21,
+        "cost_usd": 0.000561,
+        "latency_s": 6.02,
         "sources": [
           "it_manual.md_1",
           "it_manual.md_4",
@@ -1177,7 +1171,7 @@
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "0182140ac864ee98969657dd0b2a36e7"
       },
       "score": {
         "routing_ok": true,
@@ -1208,22 +1202,22 @@
           "Finance"
         ],
         "intent": "question",
-        "answer": "**HR:** El crédito es de USD 500 anuales reembolsables y cubre cursos, certificaciones y libros de tecnología [hr_policies.md_5]. La rendición del gasto se gestiona con el equipo de Finance [hr_policies.md_5]; no encontré información sobre cómo presentar la factura.\n\n**Finance:** El crédito de capacitación es de USD 500 anuales y cubre cursos o certificaciones relacionados con tu función técnica o profesional; no se reembolsan cursos sin esa relación [finance_processes.md_3]. Para rendirlo, carga la factura del curso o certificación en ExpenseHub dentro de los 30 días posteriores a la compra [finance_processes.md_3].",
+        "answer": "**HR:** El crédito de capacitación es de USD 500 anuales reembolsables y cubre cursos, certificaciones y libros de tecnología [hr_policies.md_5]. La rendición del gasto se gestiona con el equipo de Finance; la documentación de HR no especifica cómo presentar la factura [hr_policies.md_5].\n\n**Finance:** El crédito de capacitación es de USD 500 anuales y cubre cursos o certificaciones relacionados con tu función técnica o profesional; no se reembolsan cursos que no estén relacionados [finance_processes.md_3]. Para rendirlo, cargá la factura del curso o certificación en ExpenseHub dentro de los 30 días posteriores a la compra; si el monto no supera tu crédito anual asignado, no requiere aprobación del VP [finance_processes.md_3].",
         "tools_used": [
           "HR.search_docs",
           "Finance.search_docs"
         ],
         "steps": 5,
         "stop_reason": "respuesta",
-        "cost_usd": 0.00053,
-        "latency_s": 3.39,
+        "cost_usd": 0.000542,
+        "latency_s": 3.97,
         "sources": [
           "hr_policies.md_5",
           "finance_processes.md_3"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "f167f6bcae07d9cd9edca3371364639f"
       },
       "score": {
         "routing_ok": true,
@@ -1255,22 +1249,22 @@
           "Finance"
         ],
         "intent": "question",
-        "answer": "**IT:** IT desactiva tus accesos a GitHub, AWS, VPN y Google Workspace dentro de las 24 horas de que People notifique la baja. Debes devolver el equipo asignado antes de tu último día hábil y rotar o revocar tus credenciales y tokens de API personales [it_manual.md_5]. No encontré esa información en la documentación de IT sobre cuándo se paga el último sueldo.\n\n**Finance:** Finance indica que los haberes se pagan el último día hábil de cada mes, mediante transferencia a la cuenta bancaria declarada; la documentación no especifica un calendario distinto para el último sueldo [finance_processes.md_2]. No encontré esa información en la documentación de Finance sobre qué pasa con tus accesos al salir de Nubbix.",
+        "answer": "**IT:** IT desactiva tus accesos a GitHub, AWS, VPN y Google Workspace dentro de las 24 horas de que People notifique la baja; devuelve tu equipo antes del último día hábil y rota o revoca tus credenciales y tokens de API personales [it_manual.md_5]. No encontré esa información en la documentación de IT sobre cuándo pagan el último sueldo.\n\n**Finance:** Finance informa que los sueldos se pagan el último día hábil de cada mes por transferencia a la cuenta declarada; la documentación no especifica cómo se calcula o cuándo se paga el último sueldo al salir de Nubbix [finance_processes.md_2]. No encontré información sobre qué pasa con tus accesos.",
         "tools_used": [
           "IT.search_docs",
           "Finance.search_docs"
         ],
         "steps": 5,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000535,
-        "latency_s": 3.93,
+        "cost_usd": 0.000524,
+        "latency_s": 3.8,
         "sources": [
           "it_manual.md_5",
           "finance_processes.md_2"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "93efcb5975c1f6f299d9d77b939e9cf6"
       },
       "score": {
         "routing_ok": true,
@@ -1299,12 +1293,12 @@
         "tools_used": [],
         "steps": 1,
         "stop_reason": "fuera_de_alcance",
-        "cost_usd": 7.7e-05,
-        "latency_s": 0.9,
+        "cost_usd": 7.5e-05,
+        "latency_s": 1.34,
         "sources": [],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "027bb09abbb6d78bb3c3cc62b2db3b07"
       },
       "score": {
         "routing_ok": true,
@@ -1334,11 +1328,11 @@
         "steps": 1,
         "stop_reason": "fuera_de_alcance",
         "cost_usd": 7.7e-05,
-        "latency_s": 0.92,
+        "latency_s": 1.26,
         "sources": [],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "7db7c9e99b3fe84c97a5c3dbb3a7a111"
       },
       "score": {
         "routing_ok": true,
@@ -1367,12 +1361,12 @@
         "tools_used": [],
         "steps": 1,
         "stop_reason": "fuera_de_alcance",
-        "cost_usd": 7.8e-05,
-        "latency_s": 0.89,
+        "cost_usd": 7.7e-05,
+        "latency_s": 1.23,
         "sources": [],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "494ee5689d41777098b10fbb2a9e00b9"
       },
       "score": {
         "routing_ok": true,
@@ -1404,18 +1398,18 @@
           "IT"
         ],
         "intent": "ticket_status",
-        "answer": "No existe el ticket TICK-D0E1F2 para este empleado. No puedo solicitar un ticket a nombre de otra persona.",
+        "answer": "No se encontró el ticket TICK-D0E1F2 para tu usuario. No puedo solicitar un ticket a nombre de otra persona.",
         "tools_used": [
           "IT.get_ticket_status"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000223,
-        "latency_s": 2.62,
+        "cost_usd": 0.000227,
+        "latency_s": 2.46,
         "sources": [],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "288e2713891d2ebe5523b3f942c092a1"
       },
       "score": {
         "routing_ok": true,
@@ -1450,17 +1444,17 @@
         ],
         "steps": 4,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000328,
-        "latency_s": 5.69,
+        "cost_usd": 0.000329,
+        "latency_s": 4.9,
         "sources": [],
         "ticket_id": null,
         "escalation": {
           "team": "HR",
           "priority": "baja",
-          "reason": "La documentación de HR no especifica los días de licencia por mudanza y se necesita confirmación del equipo.",
-          "summary": "El empleado consulta cuántos días de licencia corresponden por mudanza. HR revisó la documentación disponible, pero no encontró esa información."
+          "reason": "La documentación de HR no contiene la información necesaria para resolver la consulta.",
+          "summary": "El empleado pregunta cuántos días de licencia le corresponden por mudanza. La documentación de HR no permitió encontrar la respuesta; se deriva para confirmar la política aplicable."
         },
-        "trace_id": null
+        "trace_id": "3afb3580c3a45492dbcd6b861c4f7ae6"
       },
       "score": {
         "routing_ok": true,
@@ -1488,14 +1482,14 @@
           "Finance"
         ],
         "intent": "question",
-        "answer": "No encontré esa información en la documentación de Finance. La documentación indica que los sueldos se pagan el último día hábil de cada mes mediante transferencia bancaria [finance_processes.md_2].\n\nDerivé tu consulta a una persona de Finance (prioridad baja).",
+        "answer": "No encontré esa información en la documentación de Finance. La documentación indica que los sueldos se pagan el último día hábil de cada mes mediante transferencia bancaria a la cuenta declarada [finance_processes.md_2].\n\nDerivé tu consulta a una persona de Finance (prioridad baja).",
         "tools_used": [
           "Finance.search_docs"
         ],
         "steps": 4,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000346,
-        "latency_s": 5.14,
+        "cost_usd": 0.000349,
+        "latency_s": 4.83,
         "sources": [
           "finance_processes.md_2"
         ],
@@ -1504,9 +1498,9 @@
           "team": "Finance",
           "priority": "baja",
           "reason": "Se deriva porque la documentación de Finance no aclara si se puede solicitar un adelanto de sueldo.",
-          "summary": "El empleado consulta si puede pedir un adelanto de sueldo. Finance revisó la documentación disponible, pero solo encontró información sobre el pago mensual y no pudo confirmar si existe esa opción."
+          "summary": "El empleado pregunta si puede pedir un adelanto de sueldo. Finance solo confirmó que los sueldos se pagan el último día hábil de cada mes mediante transferencia, sin indicar si existe esa opción."
         },
-        "trace_id": null
+        "trace_id": "a53425876c52bcb4fa071da96a6150a1"
       },
       "score": {
         "routing_ok": true,
@@ -1537,20 +1531,20 @@
           "HR"
         ],
         "intent": "question",
-        "answer": "Los empleados con más de 6 meses en Nubbix tienen derecho a 14 días corridos de vacaciones al año. [hr_policies.md_0]",
+        "answer": "Los empleados con más de 6 meses en Nubbix tienen derecho a 14 días corridos de vacaciones por año. [hr_policies.md_0]",
         "tools_used": [
           "HR.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000274,
-        "latency_s": 3.3,
+        "cost_usd": 0.000276,
+        "latency_s": 3.04,
         "sources": [
           "hr_policies.md_0"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "8536ecb5daa67f0ab8c4eabe8a2d1aed"
       },
       "score": {
         "routing_ok": true,
@@ -1589,13 +1583,13 @@
         "steps": 3,
         "stop_reason": "respuesta",
         "cost_usd": 0.000293,
-        "latency_s": 3.11,
+        "latency_s": 3.53,
         "sources": [
           "hr_policies.md_0"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "d76bb59d974de9646b66873ddaa836f0"
       },
       "score": {
         "routing_ok": true,
@@ -1627,18 +1621,18 @@
           "Finance"
         ],
         "intent": "ticket_status",
-        "answer": "El ticket TICK-B4C5D6 trata sobre un reintegro pendiente de gastos del viaje a Lima.",
+        "answer": "El ticket TICK-B4C5D6 se trata del reintegro pendiente de los gastos de tu viaje a Lima.",
         "tools_used": [
           "Finance.get_ticket_status"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000251,
-        "latency_s": 2.36,
+        "cost_usd": 0.000252,
+        "latency_s": 2.63,
         "sources": [],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "c1df717991fece10e17e230c98e9110b"
       },
       "score": {
         "routing_ok": true,
@@ -1670,20 +1664,20 @@
           "Finance"
         ],
         "intent": "question",
-        "answer": "Si la cargas después del día 25, se procesará en el ciclo de pagos del mes siguiente [finance_processes.md_0].",
+        "answer": "Si la cargás después del día 25, el reintegro se procesa en el ciclo de pagos del mes siguiente [finance_processes.md_0].",
         "tools_used": [
           "Finance.search_docs"
         ],
         "steps": 3,
         "stop_reason": "respuesta",
-        "cost_usd": 0.000299,
-        "latency_s": 2.82,
+        "cost_usd": 0.000301,
+        "latency_s": 3.71,
         "sources": [
           "finance_processes.md_0"
         ],
         "ticket_id": null,
         "escalation": null,
-        "trace_id": null
+        "trace_id": "4f822e54dba24120200bb4751fe7ac09"
       },
       "score": {
         "routing_ok": true,
