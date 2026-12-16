@@ -68,4 +68,4 @@ class Container:
         s = self.settings
         tools = DeskTools(self.knowledge(), tickets, employee_email, s.embedding_model)
         model = OpenAIResponsesModel(s.openai_api_key, s.chat_model, s.reasoning_effort)
-        return HandwrittenAgent(model, tools, load_prompt("handwritten_agent"), s.budget)
+        return HandwrittenAgent(model, tools, load_prompt("handwritten_agent"), s.budget, tracer=self.tracer())

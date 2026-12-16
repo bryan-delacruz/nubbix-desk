@@ -92,3 +92,13 @@ def test_noop_tracer():
     assert tracer.new_trace_id() is None and tracer.callbacks(None) == []
     tracer.score(None, "x", 1)
     tracer.flush()
+
+
+def test_redact_masks_emails_inside_arbitrary_objects():
+    from langgraph.types import Send
+
+    from src.infrastructure.tracing import redact
+
+    masked = redact([Send("specialist", {"employee_email": "ana.perez@nubbix.com"})])
+    assert "nubbix.com" not in str(masked)
+    assert redact(3) == 3 and redact(None) is None

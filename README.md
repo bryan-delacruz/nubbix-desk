@@ -6,7 +6,7 @@ Proyecto Integrador del Módulo 3 — AI Engineering (Henry). Construido sobre [
 
 | Routing accuracy | Éxito end-to-end | Pasos promedio | Costo por consulta | Tests |
 |---|---|---|---|---|
-| 100 % (37/37) | 100 % (37/37) | 3,2 | $0,00029 | 102, sin red |
+| 100 % (37/37) | 100 % (37/37) | 3,2 | $0,00029 | 103, sin red |
 
 Línea base (agente único escrito a mano, mismo modelo y mismas herramientas): 78,4 % de routing y 75,7 % de éxito. La comparación está en [Por qué un grafo multi-agente](#por-qué-un-grafo-multi-agente).
 
@@ -281,16 +281,20 @@ Trazas de demostración en el proyecto de Langfuse (región US, `https://us.clou
 
 | Tipo | trace_id |
 |---|---|
-| Un dominio (HR) | `cb949b950ff4d1b36932a21bf7be0e61` |
-| Un dominio (Finance) | `a629979d02e84da91e5dcfa37791c9f0` |
-| Acción: crear ticket | `e057947b4b09a22a892a16c803971a83` |
-| Estado de ticket | `736493b75b0c29a0d8791a07036f61d5` |
-| Multi-dominio (IT + Finance en paralelo) | `9895f2241bd42545bed96fefc7a50a96` |
-| Fuera de alcance | `7584742c2f89042cdc3bfc7d4a3af3bf` |
-| Escalamiento | `469019c4c7fa554648346f1ad4ddab46` |
-| Memoria (2 turnos del mismo hilo) | `f7dc748459bfe90092fb320810843be8`, `5bc9b5ca0e4aeb1b9959c41074c2e70a` |
+| Un dominio (HR) | `81ae7ad9b064f9e9bbf599058b65c52f` |
+| Un dominio (Finance) | `313e62355dd04b556dc05e047bcb1522` |
+| Acción: crear ticket | `d95083e97827dbc0e1338cc6c7d3488b` |
+| Estado de ticket | `28204b4fd687444c1f4960f47f034304` |
+| Multi-dominio (IT + Finance en paralelo) | `42a65222cbb978d9e4e6c6206b780987` |
+| Fuera de alcance | `167045ad7b93c853eed725c2da23d7df` |
+| Escalamiento | `1df492ffd1e08583883204bc2ff680f4` |
+| Memoria (2 turnos del mismo hilo) | `612a96aeec67a40c9922639f67f68b44`, `7ab34cec139e83bbc63cfab9e6ea5fc8` |
 
-En las trazas, el email del empleado aparece como `<email>` y el usuario como un seudónimo (`emp-…`).
+En las trazas, el email del empleado aparece como `<email>` y el usuario como un seudónimo (`emp-…`). Las 9 trazas están exportadas en [`evals/traces/demo.json`](evals/traces/demo.json) (`python -m evals.export_traces <trace_id>…`), para revisarlas sin acceso al proyecto.
+
+**Un caso fallido, leído en la traza.** `fin-03` ("¿Cuándo cobro el sueldo?") falla en el agente único en cada corrida. Su traza (`80da40460742d64a19a280768264193e`) muestra tres observaciones: el LLM decide llamar a `search_docs`, la herramienta recibe `domain: HR` con la consulta "fecha de pago sueldo calendario de nómina", y devuelve feriados, home office, cumpleaños y licencias. El segundo LLM responde "La documentación disponible no indica cuándo se paga el sueldo" y la traza queda con `routing_ok 0` y `success 0`. En el grafo (`7e51ebf825adf722976ed8bd761fc1de`), el router clasifica Finance y el especialista, cuyo `search_docs` está fijo en su dominio, responde "el último día hábil de cada mes" con su cita. La falla no es de búsqueda sino de decisión: el sueldo suena a Recursos Humanos, pero en Nubbix lo paga Finance. Separar el routing lo hace medible y corregible por su cuenta. Ambas trazas están en [`evals/traces/fin-03_falla.json`](evals/traces/fin-03_falla.json).
+
+El agente a mano también deja trazas: `HandwrittenAgent` abre un span por consulta, una generación por llamada al LLM y un span por herramienta (`Tracer.observation`).
 
 ## Decisiones de diseño
 
@@ -306,7 +310,7 @@ En las trazas, el email del empleado aparece como `<email>` y el usuario como un
 python -m pytest --cov
 ```
 
-102 tests, sin red ni API keys: dominio y stopping rules, server MCP en memoria (validación, ownership, errores tipados, sin fuga de detalles internos), agente a mano (cada regla de corte y cada rama del triage), grafo (routing, multi-dominio, fuera de alcance, error del router, HITL con aprobación y rechazo, presupuesto, llamada repetida, escalador, memoria por hilo), base de conocimiento con un embedder falso, prompts y scoring de los evals.
+103 tests, sin red ni API keys: dominio y stopping rules, server MCP en memoria (validación, ownership, errores tipados, sin fuga de detalles internos), agente a mano (cada regla de corte y cada rama del triage), grafo (routing, multi-dominio, fuera de alcance, error del router, HITL con aprobación y rechazo, presupuesto, llamada repetida, escalador, memoria por hilo), base de conocimiento con un embedder falso, prompts y scoring de los evals.
 
 ## Limitaciones conocidas
 

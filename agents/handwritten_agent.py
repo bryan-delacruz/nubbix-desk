@@ -23,6 +23,7 @@ from agents.tool_runner import run_tool
 from agents.tools import DeskTools
 from src.domain.errors import LLMError, ToolInputError
 from src.domain.models import DeskResponse, Domain, Prompt, Usage
+from src.domain.ports import Tracer
 from src.domain.stopping import (
     Budget,
     ErrorAction,
@@ -32,6 +33,7 @@ from src.domain.stopping import (
     triage,
 )
 from src.infrastructure.pricing import cost_of
+from src.infrastructure.tracing import NoopTracer
 
 OUT_OF_SCOPE_ANSWER = "Solo puedo ayudarte con consultas de HR, IT y Finance de Nubbix."
 FALLBACK = {
@@ -102,8 +104,9 @@ class OpenAIResponsesModel:
 
 class HandwrittenAgent:
     def __init__(self, model: ToolCallingModel, tools: DeskTools, prompt: Prompt, budget: Budget,
-                 clock: Callable[[], float] = time.monotonic):
+                 clock: Callable[[], float] = time.monotonic, tracer: Tracer | None = None):
         self.model = model
+        self.tracer = tracer or NoopTracer()
         self.tools = tools
         self.prompt = prompt
         self.budget = budget
@@ -115,6 +118,14 @@ class HandwrittenAgent:
         }
 
     async def run(self, query: str) -> DeskResponse:
+        trace_id = self.tracer.new_trace_id()
+        with self.tracer.observation(trace_id, "handwritten_agent", "agent", input={"query": query}) as span:
+            response = await self._run(query)
+            span.update(output=response.model_dump(exclude={"query"}))
+        self.tracer.flush()
+        return response.model_copy(update={"trace_id": trace_id})
+
+    async def _run(self, query: str) -> DeskResponse:
         started = self.clock()
         system = self.prompt.system.format(employee_email=self.tools.employee_email)
         items: list = [{"role": "user", "content": self.prompt.user.format(query=query)}]
@@ -129,7 +140,10 @@ class HandwrittenAgent:
             if stop:
                 break
             try:
-                turn = await self._call_model(system, items)
+                with self.tracer.observation(None, "llm", "generation", input=items[-1]) as generation:
+                    turn = await self._call_model(system, items)
+                    generation.update(model=turn.usage.model, output={"text": turn.text, "tool_calls": [c.name for c in turn.tool_calls]},
+                                      usage_details={"input": turn.usage.input_tokens, "output": turn.usage.output_tokens})
             except LLMError:
                 stop = StopReason.ERROR
                 break
@@ -152,7 +166,9 @@ class HandwrittenAgent:
                 seen.add(signature)
                 tools_used.append(call.name)
                 self._track_route(call.name, arguments, route)
-                output, abort = await self._execute(call.name, arguments)
+                with self.tracer.observation(None, call.name, "tool", input=arguments) as tool_span:
+                    output, abort = await self._execute(call.name, arguments)
+                    tool_span.update(output=output, level="ERROR" if abort else "DEFAULT")
                 if abort:
                     stop = StopReason.ERROR
                     break
