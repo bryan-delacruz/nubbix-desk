@@ -33,10 +33,10 @@ def turn(text="", *calls):
     return ModelTurn(text, tool_calls, Usage("gpt-6-luna", 1000, 100), [])
 
 
-def agent(model, budget=Budget(), clock=None):
+def agent(model, budget: Budget | None = None, clock=None):
     tools = DeskTools(FakeKnowledge(), FakeTickets(), "ana@nubbix.com", "text-embedding-3-small")
     kwargs = {"clock": clock} if clock else {}
-    return HandwrittenAgent(model, tools, _prompt(), budget, **kwargs)
+    return HandwrittenAgent(model, tools, _prompt(), budget or Budget(), **kwargs)
 
 
 def _prompt():

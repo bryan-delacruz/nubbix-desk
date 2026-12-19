@@ -30,6 +30,14 @@ class Settings:
         return bool(self.langfuse_public_key and self.langfuse_secret_key)
 
 
+def _int(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    try:
+        return int(raw) if raw else default
+    except ValueError as error:
+        raise ValueError(f"{name}='{raw}' no es un entero") from error
+
+
 def _float(name: str, default: float) -> float:
     raw = os.getenv(name)
     try:
@@ -51,7 +59,7 @@ def load_settings() -> Settings:
         tickets_db_path=Path(os.getenv("TICKETS_DB_PATH", ROOT / "data" / "tickets.db")),
         chroma_dir=Path(os.getenv("CHROMA_DIR", ROOT / "data" / "chroma")),
         budget=Budget(
-            max_steps=int(_float("MAX_STEPS", 8)),
+            max_steps=_int("MAX_STEPS", 8),
             max_cost_usd=_float("MAX_COST_USD", 0.02),
             max_seconds=_float("MAX_SECONDS", 90),
         ),

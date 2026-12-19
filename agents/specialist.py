@@ -7,6 +7,7 @@ Herramientas (permisos mínimos, en el código):
   confirmación (human-in-the-loop) y recién ahí llama al server MCP.
 """
 
+import asyncio
 import operator
 import time
 from typing import Annotated, Any, TypedDict
@@ -18,6 +19,7 @@ from langgraph.graph.message import add_messages
 
 from agents.tool_runner import run_tool
 from agents.tools import DeskTools, require_text
+from mcp_server.validation import InvalidArgument, clean_description
 from src.domain.errors import ToolInputError
 from src.domain.models import DOMAINS, Domain, Prompt, SpecialistResult, TicketRequest
 from src.domain.stopping import Budget, StopReason, call_signature, limit_reached
@@ -67,7 +69,7 @@ class Specialist:
         """Compila el subgrafo para una consulta (las herramientas ya están limitadas al empleado)."""
 
         async def agent(state: SpecialistState, config) -> dict:
-            stop = limit_reached(state.get("steps", 0), state.get("cost_usd", 0.0) + tools.cost_usd, time.time() - started_at, budget)
+            stop = limit_reached(state.get("steps", 0), state.get("cost_usd", 0.0) + tools.cost_usd, time.monotonic() - started_at, budget)
             if stop:
                 return {"stop_reason": stop.value}
             try:
@@ -118,11 +120,16 @@ class Specialist:
         def call():
             nonlocal request
             if name == "search_docs":
-                return tools.search_docs({**arguments, "domain": self.domain.value})  # siempre su dominio
+                return asyncio.to_thread(tools.search_docs, {**arguments, "domain": self.domain.value})  # siempre su dominio
             if name == "get_ticket_status":
                 return tools.get_ticket_status(arguments)
             if name == "request_ticket":
-                request = TicketRequest(self.domain, require_text(arguments, "description", 1000))
+                raw_desc = require_text(arguments, "description", 1000)
+                try:
+                    desc = clean_description(raw_desc)
+                except InvalidArgument as error:
+                    raise ToolInputError(str(error)) from error
+                request = TicketRequest(self.domain, desc)
                 return "Ticket registrado para confirmación. No lo menciones en tu respuesta: el sistema informa el resultado."
             raise ToolInputError(f"Herramienta desconocida: {name}")
 

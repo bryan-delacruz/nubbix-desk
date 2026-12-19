@@ -5,6 +5,8 @@ Si el grafo se pausa para confirmar un ticket (human-in-the-loop), pregunta al `
 """
 
 import hashlib
+import hmac
+import os
 import re
 import time
 import uuid
@@ -13,6 +15,7 @@ from collections.abc import Awaitable, Callable
 from langgraph.types import Command
 
 from agents.graph import initial_state
+from mcp_server.validation import clean_email
 from src.domain.models import DeskResponse
 from src.domain.ports import Tracer
 
@@ -28,9 +31,18 @@ async def always_approve(_payload: dict) -> str:
     return "si"
 
 
+async def deny_by_default(_payload: dict) -> str:
+    return "no"
+
+
 def pseudonym(email: str) -> str:
     """ID estable del empleado para Langfuse, sin exponer su email."""
-    return "emp-" + hashlib.sha256(email.encode()).hexdigest()[:12]
+    salt = os.getenv("LANGFUSE_PSEUDONYM_SALT", "")
+    if salt:
+        digest = hmac.new(salt.encode(), email.encode(), hashlib.sha256).hexdigest()[:12]
+    else:
+        digest = hashlib.sha256(email.encode()).hexdigest()[:12]
+    return "emp-" + digest
 
 
 def cited_sources(answer: str, retrieved: list[str]) -> list[str]:
@@ -44,18 +56,21 @@ class NubbixDesk:
         self.tracer = tracer
         self.tags = tags or []
 
-    async def ask(self, query: str, employee_email: str, approver: Approver = always_approve,
+    async def ask(self, query: str, employee_email: str, approver: Approver = deny_by_default,
                   thread_id: str | None = None) -> DeskResponse:
+        employee_email = clean_email(employee_email)
         query = DELIMITER.sub("", query).strip()[:MAX_QUERY_CHARS]
         if not query:
             raise ValueError("La consulta está vacía")
         started = time.perf_counter()
         trace_id = self.tracer.new_trace_id()
+        user_id = pseudonym(employee_email)
+        scoped_thread_id = f"{user_id}:{thread_id}" if thread_id else str(uuid.uuid4())
         config = {
-            "configurable": {"thread_id": thread_id or str(uuid.uuid4())},
+            "configurable": {"thread_id": scoped_thread_id},
             "callbacks": self.tracer.callbacks(trace_id),
             "run_name": "nubbix_desk",
-            "metadata": {"langfuse_user_id": pseudonym(employee_email), "langfuse_tags": ["nubbix-desk", *self.tags]},
+            "metadata": {"langfuse_user_id": user_id, "langfuse_tags": ["nubbix-desk", *self.tags]},
         }
         state = await self.graph.ainvoke(initial_state(query, employee_email), config)
         for _ in range(MAX_RESUMES):
@@ -64,6 +79,8 @@ class NubbixDesk:
                 break
             answer = await approver(interrupts[0].value)
             state = await self.graph.ainvoke(Command(resume=answer), config)
+        if state.get("__interrupt__"):
+            state = {**state, "stop_reason": "cancelado_por_usuario"}
         self.tracer.flush()
         decision = state.get("route")
         return DeskResponse(

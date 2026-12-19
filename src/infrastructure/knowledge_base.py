@@ -20,11 +20,12 @@ RRF_K = 60  # valor del paper original de RRF
 LEXICAL_WEIGHT = 0.5  # peso elegido con los evals de M2
 OPENAI_API_URL = "https://api.openai.com/v1"
 SECTION = re.compile(r"^## (.+)$", re.MULTILINE)
-STOPWORDS = set("""
-a al algo como con cual cuales cuando cuanto cuanta cuantos cuantas de del donde el ella en es esta este
-hay la las le lo los me mi mis o para pero por puedo que se si sin sobre su sus te tengo tiene tu un una
-uno y ya yo nubbix
-""".split())
+STOPWORDS = frozenset({
+    "a", "al", "algo", "como", "con", "cual", "cuales", "cuando", "cuanto", "cuanta", "cuantos", "cuantas",
+    "de", "del", "donde", "el", "ella", "en", "es", "esta", "este", "hay", "la", "las", "le", "lo", "los",
+    "me", "mi", "mis", "o", "para", "pero", "por", "puedo", "que", "se", "si", "sin", "sobre", "su", "sus",
+    "te", "tengo", "tiene", "tu", "un", "una", "uno", "y", "ya", "yo", "nubbix",
+})
 TOKEN = re.compile(r"#?[a-z0-9]+(?:[-.,@][a-z0-9]+)*")
 
 
@@ -34,7 +35,10 @@ def collection_name(domain: Domain) -> str:
 
 def chunk_by_headings(source: str, text: str) -> list[Chunk]:
     """Un chunk por sección "##" (la estrategia ganadora de M2), con el título del documento."""
-    title = text.splitlines()[0].lstrip("# ").strip()
+    lines = text.splitlines()
+    if not lines:
+        return []
+    title = lines[0].lstrip("# ").strip()
     matches = list(SECTION.finditer(text))
     chunks = []
     for n, match in enumerate(matches):
@@ -106,6 +110,8 @@ class HybridKnowledgeBase:
 
     def search(self, domain: Domain, query: str, top_k: int = 4) -> SearchResult:
         collection, chunks, bm25 = self._index(domain)
+        if not chunks or bm25 is None:
+            return SearchResult([], 0)
         vectors, tokens = self.embedder.embed([query])
         found = collection.query(query_embeddings=vectors, n_results=len(chunks))
         vector_ranking = found["ids"][0]
@@ -128,7 +134,7 @@ class HybridKnowledgeBase:
                 chunk_id: Chunk(chunk_id, meta["source"], meta["section"], text)
                 for chunk_id, text, meta in zip(data["ids"], data["documents"], data["metadatas"], strict=True)
             }
-            bm25 = BM25Okapi([tokenize(chunk.content) for chunk in chunks.values()])
+            bm25 = BM25Okapi([tokenize(chunk.content) for chunk in chunks.values()]) if chunks else None
             self._indexes[domain] = (collection, chunks, bm25)
         collection, chunks, bm25 = self._indexes[domain]
         return collection, chunks, bm25

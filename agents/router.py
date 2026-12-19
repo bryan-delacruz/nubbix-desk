@@ -5,6 +5,7 @@ no existe o una ruta incoherente no llegan al grafo. Si la salida es inválida s
 una vez; si vuelve a fallar, la consulta se corta con stop_reason "error".
 """
 
+import logging
 from dataclasses import dataclass
 
 from langchain_core.language_models import BaseChatModel
@@ -14,6 +15,7 @@ from src.domain.models import Prompt, RouteDecision, Usage
 from src.infrastructure.chat_model import usage_of
 
 MAX_ATTEMPTS = 2
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -31,12 +33,14 @@ class Router:
     async def classify(self, query: str, history: str = "", config=None) -> RouterResult:
         messages = [SystemMessage(self.prompt.system), HumanMessage(self.prompt.user.format(query=query, history=history))]
         usages = []
-        for _ in range(MAX_ATTEMPTS):
+        for attempt in range(MAX_ATTEMPTS):
             try:
                 result = await self.llm.ainvoke(messages, config)
-            except Exception:  # noqa: BLE001 - error de API o de validación: se reintenta una vez
+                raw = result["raw"]
+            except Exception as error:  # noqa: BLE001 - error de API o de validación: se reintenta una vez
+                logger.warning("Router attempt %d failed: %s", attempt + 1, type(error).__name__)
                 continue
-            usages.append(usage_of(result["raw"], self.model_name))
+            usages.append(usage_of(raw, self.model_name))
             if isinstance(result.get("parsed"), RouteDecision):
                 return RouterResult(result["parsed"], usages)
         return RouterResult(None, usages)

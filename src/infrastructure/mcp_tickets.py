@@ -7,9 +7,9 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
-from mcp import Client, StdioServerParameters
+from mcp import Client, MCPError, StdioServerParameters
 
 from src.domain.errors import TicketServiceError
 
@@ -28,7 +28,7 @@ class McpTicketGateway:
         )
         self._client = client or Client(params, read_timeout_seconds=CALL_TIMEOUT_S)
 
-    async def __aenter__(self) -> "McpTicketGateway":
+    async def __aenter__(self) -> Self:
         await self._client.__aenter__()
         return self
 
@@ -44,11 +44,12 @@ class McpTicketGateway:
     async def _call(self, tool: str, arguments: dict) -> dict[str, Any]:
         try:
             result = await self._client.call_tool(tool, arguments)
-        except (TimeoutError, ConnectionError, OSError) as error:
+        except (TimeoutError, ConnectionError, OSError, MCPError, RuntimeError) as error:
             raise TicketServiceError("UNAVAILABLE", f"El server de tickets no respondió ({type(error).__name__})") from error
         text = "".join(getattr(block, "text", "") for block in result.content)
         if result.is_error:
-            raise TicketServiceError("INVALID_ARGUMENT" if "validation error" in text else "INTERNAL", "La herramienta rechazó la llamada")
+            is_validation = "validation error" in text.lower() or "validationerror" in text.lower()
+            raise TicketServiceError("INVALID_ARGUMENT" if is_validation else "INTERNAL", "La herramienta rechazó la llamada")
         try:
             payload = result.structured_content or json.loads(text)
         except json.JSONDecodeError as error:
@@ -60,4 +61,7 @@ class McpTicketGateway:
         if not payload.get("ok"):
             problem = payload.get("error", {})
             raise TicketServiceError(problem.get("code", "INTERNAL"), problem.get("message", "Error desconocido"))
-        return payload["ticket"]
+        ticket = payload.get("ticket")
+        if not isinstance(ticket, dict):
+            raise TicketServiceError("INTERNAL", "Respuesta del server sin datos de ticket")
+        return ticket

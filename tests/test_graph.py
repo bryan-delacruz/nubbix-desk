@@ -117,7 +117,7 @@ async def test_hitl_rejection_does_not_create_ticket(prompt):
 
 
 async def test_without_hitl_ticket_is_created_directly(prompt):
-    desk, tickets = make_desk([route(Domain.IT, intent="create_ticket")], ticket_scripts(), prompt, hitl=False)
+    desk, _ = make_desk([route(Domain.IT, intent="create_ticket")], ticket_scripts(), prompt, hitl=False)
     assert (await desk.ask("ticket vpn", EMAIL)).ticket_id == "TICK-00000F"
 
 
@@ -305,3 +305,35 @@ async def test_separate_threads_do_not_share_memory(prompt):
     await desk.ask("primera", EMAIL, thread_id="ana")
     await desk.ask("segunda", EMAIL, thread_id="luis")
     assert "Conversación previa" not in router_llm.seen[1]
+
+
+async def test_same_thread_id_is_isolated_between_users(prompt):
+    router_llm = RecordingRouter(route(Domain.HR), route(Domain.HR))
+    specialists = {d: Specialist(d, FakeToolLLM({Domain.HR: [ai("secreto"), ai("otra")]}), "m", prompt) for d in Domain}
+    deps = GraphDeps(Router(router_llm, "m", prompt), specialists, Escalator(FakeEscalatorLLM(), "m", ESCALATOR_PROMPT),
+                     FakeKnowledge(), FakeTickets(), "m", Budget(), False)
+    desk = NubbixDesk(build_graph(deps, InMemorySaver()), NoopTracer())
+    await desk.ask("mi consulta privada", "ana.perez@nubbix.com", thread_id="shared")
+    await desk.ask("otra consulta", "luis.gomez@nubbix.com", thread_id="shared")
+    assert "mi consulta privada" not in router_llm.seen[1]
+
+
+async def test_hitl_defaults_to_deny_when_no_approver_passed(prompt):
+    desk, tickets = make_desk([route(Domain.IT, intent="create_ticket")], ticket_scripts(), prompt, hitl=True)
+    response = await desk.ask("ticket vpn", EMAIL)
+    assert response.ticket_id is None and tickets.created == []
+    assert response.stop_reason == "cancelado_por_usuario"
+
+
+async def test_invalid_employee_email_rejected_at_desk_boundary(prompt):
+    desk, _ = make_desk([route(Domain.HR)], {Domain.HR: [ai("ok")]}, prompt)
+    with pytest.raises(ValueError, match="nubbix.com"):
+        await desk.ask("hola", "atacante@evil.com")
+
+
+async def test_short_ticket_description_rejected_before_hitl(prompt):
+    scripts = {Domain.IT: [ai("", [("request_ticket", {"description": "corto"})]), ai("Necesito más detalle.")]}
+    desk, tickets = make_desk([route(Domain.IT, intent="create_ticket")], scripts, prompt, hitl=True)
+    response = await desk.ask("ticket", EMAIL)
+    assert response.ticket_id is None and tickets.created == []
+    assert response.stop_reason == "respuesta"

@@ -30,8 +30,8 @@ from langgraph.types import Overwrite, Send, interrupt
 from agents.escalator import Escalator, escalation_reason
 from agents.router import Router
 from agents.specialist import Specialist
+from agents.tool_runner import run_tool
 from agents.tools import DeskTools
-from src.domain.errors import TicketServiceError
 from src.domain.models import Domain, RouteDecision, SpecialistResult, TicketRequest
 from src.domain.ports import KnowledgeBase, TicketGateway
 from src.domain.stopping import Budget, StopReason
@@ -158,9 +158,6 @@ def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver):
         pending = [result.ticket_request for result in results if result.ticket_request]
         return {"answer": merge_answers(results), "stop_reason": overall_stop(results), "pending_tickets": pending}
 
-    def after_merge(state: DeskState) -> str:
-        return "confirm_ticket" if state.get("pending_tickets") else "finalize"
-
     def confirm_ticket(state: DeskState) -> dict:
         requests = state["pending_tickets"]
         if not hitl:
@@ -181,14 +178,17 @@ def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver):
             return {"answer": f"{answer}\n\nNo creé el ticket porque no lo confirmaste.", "stop_reason": StopReason.CANCELLED.value}
         created, update = [], {}
         for request in state["pending_tickets"]:
-            try:
-                ticket = await tickets.create_ticket(state["employee_email"], request.domain.value, request.description)
-            except TicketServiceError as error:
-                answer += f"\n\nNo pude crear el ticket de {request.domain.value} ({error.code}). Intenta de nuevo más tarde."
+            result, abort = await run_tool(
+                lambda req=request: tickets.create_ticket(state["employee_email"], req.domain.value, req.description),
+                budget.max_tool_retries,
+            )
+            if abort or not isinstance(result, dict) or "ticket_id" not in result:
+                detail = result if isinstance(result, str) else "UNAVAILABLE"
+                answer += f"\n\nNo pude crear el ticket de {request.domain.value} ({detail}). Intenta de nuevo más tarde."
                 update["stop_reason"] = StopReason.ERROR.value
                 continue
-            created.append(ticket["ticket_id"])
-            answer += f"\n\nCreé el ticket {ticket['ticket_id']} ({ticket['category']}), en estado {ticket['status']}."
+            created.append(result["ticket_id"])
+            answer += f"\n\nCreé el ticket {result['ticket_id']} ({result['category']}), en estado {result['status']}."
         return {**update, "answer": answer, "ticket_ids": created, "tools_used": ["create_ticket"] * len(created)}
 
     def out_of_scope(state: DeskState) -> dict:
@@ -198,14 +198,15 @@ def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver):
         return {"answer": ROUTER_ERROR_ANSWER, "stop_reason": StopReason.ERROR.value}
 
     def needs_escalation(state: DeskState) -> str:
-        if state.get("ticket_ids"):
+        stop_reason = state.get("stop_reason", "")
+        if state.get("ticket_ids") and stop_reason != StopReason.ERROR.value:
             return "finalize"  # ya hay un ticket: una persona lo va a tomar
-        return "escalate" if escalation_reason(state.get("stop_reason", ""), state.get("results", [])) else "finalize"
+        return "escalate" if escalation_reason(stop_reason, state.get("results", [])) else "finalize"
 
     async def escalate(state: DeskState, config: RunnableConfig) -> dict:
         results = state.get("results", [])
         reason = escalation_reason(state.get("stop_reason", ""), results) or "derivación"
-        can_spend = state.get("cost_usd", 0.0) < budget.max_cost_usd and time.time() - state["started_at"] < budget.max_seconds
+        can_spend = state.get("cost_usd", 0.0) < budget.max_cost_usd and time.monotonic() - state["started_at"] < budget.max_seconds
         case, usages = await deps.escalator.summarize(state["query"], reason, results, can_spend, config)
         return {
             "escalation": case,
@@ -234,7 +235,7 @@ def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver):
     graph.add_edge(START, "router")
     graph.add_conditional_edges("router", dispatch, ["specialist", "out_of_scope", "router_error"])
     graph.add_edge("specialist", "merge")
-    graph.add_conditional_edges("merge", lambda state: after_merge(state) if state.get("pending_tickets") else needs_escalation(state),
+    graph.add_conditional_edges("merge", lambda state: "confirm_ticket" if state.get("pending_tickets") else needs_escalation(state),
                                 ["confirm_ticket", "escalate", "finalize"])
     graph.add_edge("confirm_ticket", "create_ticket")
     graph.add_conditional_edges("create_ticket", needs_escalation, ["escalate", "finalize"])
@@ -251,7 +252,7 @@ def initial_state(query: str, employee_email: str) -> dict[str, Any]:
     Los campos con reducer se reinician con Overwrite; si no, en un hilo con memoria se
     sumarían los pasos y el costo de las consultas anteriores.
     """
-    return {"query": query, "employee_email": employee_email, "started_at": time.time(),
+    return {"query": query, "employee_email": employee_email, "started_at": time.monotonic(),
             "results": Overwrite([]), "steps": Overwrite(0), "cost_usd": Overwrite(0.0), "tools_used": Overwrite([]),
             "ticket_ids": [], "route": None, "answer": "", "stop_reason": "", "pending_tickets": [],
             "ticket_approved": False, "escalation": None}
