@@ -64,7 +64,15 @@ def summarize(rows: list[dict]) -> dict:
     by_type = defaultdict(list)
     for row in rows:
         by_type[row["case"]["type"]].append(row)
-    return {"overall": block(rows), "by_type": {name: block(items) for name, items in sorted(by_type.items())}}
+    by_run = defaultdict(list)
+    for row in rows:
+        by_run[row.get("run", 1)].append(row)
+    return {
+        "overall": block(rows),
+        "by_type": {name: block(items) for name, items in sorted(by_type.items())},
+        "success_by_run": {str(run): block(items)["success_rate"] for run, items in sorted(by_run.items())},
+        "failures": dict(sorted(_count(r["case"].get("id") for r in rows if not r["score"]["success"]).items())),
+    }
 
 
 def _count(values) -> dict:

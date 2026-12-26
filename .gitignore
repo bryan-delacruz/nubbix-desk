@@ -20,7 +20,7 @@ __pycache__/
 .idea/
 
 # Corridas parciales de evals
-evals/results/*_partial.json
+evals/results/*_partial*.json
 
 # Material local del curso
 consigna/
