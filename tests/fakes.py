@@ -26,7 +26,7 @@ class FakeTickets:
         self.tickets = {"TICK-A1B2C3": {"ticket_id": "TICK-A1B2C3", "employee_email": "ana@nubbix.com", "category": "IT", "status": "OPEN"}}
         self.created = []
 
-    async def create_ticket(self, employee_email, category, description):
+    async def create_ticket(self, employee_email, category, description, request_id=""):
         ticket = {"ticket_id": "TICK-00000F", "category": category, "status": "OPEN", "description": description}
         self.created.append((employee_email, category, description))
         return ticket

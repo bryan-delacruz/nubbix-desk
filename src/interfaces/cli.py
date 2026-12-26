@@ -17,10 +17,22 @@ from mcp_server.validation import InvalidArgument, clean_email
 from src.domain.errors import DeskError
 from src.interfaces.container import Container
 
+EXPECTED_ERRORS = (InvalidArgument, DeskError, ValueError)  # se informan con un mensaje, sin traceback
+
+
+def expected_error(error: BaseException) -> BaseException | None:
+    """El error esperado que hay adentro, o None. El cliente MCP envuelve los errores en ExceptionGroup."""
+    while isinstance(error, BaseExceptionGroup) and len(error.exceptions) == 1:
+        error = error.exceptions[0]
+    return error if isinstance(error, EXPECTED_ERRORS) else None
+
 
 async def ask_in_terminal(payload: dict) -> str:
     print(f"\n{payload['question']}", file=sys.stderr)
-    return await asyncio.to_thread(input, "> ")
+    try:
+        return await asyncio.to_thread(input, "> ")
+    except EOFError:  # sin terminal o Ctrl-D: sin una confirmación explícita no se crea el ticket
+        return "no"
 
 
 async def run(args) -> int:
@@ -42,10 +54,17 @@ async def chat(desk, email: str) -> int:
     thread_id = f"chat-{uuid.uuid4()}"
     print("Nubbix Desk. Escribe tu consulta (línea vacía para salir).", file=sys.stderr)
     while True:
-        query = (await asyncio.to_thread(input, "\ntú> ")).strip()
+        try:
+            query = (await asyncio.to_thread(input, "\ntú> ")).strip()
+        except EOFError:
+            return 0
         if not query:
             return 0
-        response = await desk.ask(query, email, approver=ask_in_terminal, thread_id=thread_id)
+        try:
+            response = await desk.ask(query, email, approver=ask_in_terminal, thread_id=thread_id)
+        except EXPECTED_ERRORS as error:  # una consulta inválida no termina la conversación
+            print(f"Error: {error}", file=sys.stderr)
+            continue
         route = ", ".join(response.route) or "sin ruta"
         print(f"desk [{route} · {response.stop_reason} · {response.steps} pasos · ${response.cost_usd:.6f}]> {response.answer}")
 
@@ -63,6 +82,9 @@ def main(argv: list[str] | None = None) -> int:
         if not (args.graph or args.chat) and not args.query.strip():
             parser.error("falta la consulta")
         return asyncio.run(run(args))
-    except (InvalidArgument, DeskError, ValueError) as error:
-        print(f"Error: {error}", file=sys.stderr)
+    except (*EXPECTED_ERRORS, BaseExceptionGroup) as error:
+        known = expected_error(error)
+        if known is None:
+            raise
+        print(f"Error: {known}", file=sys.stderr)
         return 1

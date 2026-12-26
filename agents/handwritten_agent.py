@@ -11,6 +11,7 @@ Un solo agente con todas las herramientas. Cada vuelta del loop:
 Uso: python -m agents.handwritten_agent "¿Cuántos días tengo por casamiento?" [--email ana.perez@nubbix.com]
 """
 
+import asyncio
 import json
 import time
 from collections.abc import Callable
@@ -112,7 +113,7 @@ class HandwrittenAgent:
         self.budget = budget
         self.clock = clock
         self.handlers = {
-            "search_docs": self.tools.search_docs,
+            "search_docs": lambda arguments: asyncio.to_thread(self.tools.search_docs, arguments),
             "get_ticket_status": self.tools.get_ticket_status,
             "create_ticket": self.tools.create_ticket,
         }
@@ -122,7 +123,7 @@ class HandwrittenAgent:
         with self.tracer.observation(trace_id, "handwritten_agent", "agent", input={"query": query}) as span:
             response = await self._run(query)
             span.update(output=response.model_dump(exclude={"query"}))
-        self.tracer.flush()
+        await asyncio.to_thread(self.tracer.flush)
         return response.model_copy(update={"trace_id": trace_id})
 
     async def _run(self, query: str) -> DeskResponse:
@@ -233,7 +234,6 @@ async def _demo(query: str, email: str) -> None:
 
 if __name__ == "__main__":
     import argparse
-    import asyncio
 
     parser = argparse.ArgumentParser(description="Agente escrito a mano (sin framework)")
     parser.add_argument("query")

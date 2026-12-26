@@ -34,6 +34,7 @@ def test_summary_by_type():
             {"case": {**CASE, "type": "x"}, "output": output(route=[]), "score": score_case(CASE, output(route=[]))}]
     summary = summarize(rows)
     assert summary["overall"]["routing_accuracy"] == 0.5 and summary["by_type"]["x"]["success_rate"] == 0.0
+    assert summary["success_by_run"] == {"1": 0.5} and summary["failures"] == {"hr": 1}
 
 
 def test_helpers():

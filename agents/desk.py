@@ -4,6 +4,7 @@ Si el grafo se pausa para confirmar un ticket (human-in-the-loop), pregunta al `
 (la terminal en el CLI, una política fija en los evals) y retoma con Command(resume=...).
 """
 
+import asyncio
 import hashlib
 import hmac
 import os
@@ -81,7 +82,7 @@ class NubbixDesk:
             state = await self.graph.ainvoke(Command(resume=answer), config)
         if state.get("__interrupt__"):
             state = {**state, "stop_reason": "cancelado_por_usuario"}
-        self.tracer.flush()
+        await asyncio.to_thread(self.tracer.flush)  # hace red: no bloquea otras consultas
         decision = state.get("route")
         return DeskResponse(
             query=query,

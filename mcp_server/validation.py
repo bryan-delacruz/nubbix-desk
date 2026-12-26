@@ -4,6 +4,7 @@ import re
 
 EMAIL = re.compile(r"^[a-z0-9._%+-]{1,64}@nubbix\.com$")  # solo empleados de Nubbix
 TICKET_ID = re.compile(r"^TICK-[A-F0-9]{6}$")
+REQUEST_ID = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 CATEGORIES = ("IT", "HR", "Finance")
 STATUSES = ("OPEN", "IN_PROGRESS", "CLOSED")
 MIN_DESCRIPTION, MAX_DESCRIPTION = 10, 1000
@@ -30,6 +31,15 @@ def clean_ticket_id(value: object) -> str:
     if not TICKET_ID.fullmatch(ticket_id):
         raise InvalidArgument("ticket_id debe tener el formato TICK-XXXXXX (6 caracteres hexadecimales)")
     return ticket_id
+
+
+def clean_request_id(value: object) -> str | None:
+    """Clave de idempotencia opcional: vacía o ausente significa sin clave."""
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str) or not REQUEST_ID.fullmatch(value):
+        raise InvalidArgument("request_id debe tener entre 8 y 64 letras, números o guiones")
+    return value
 
 
 def clean_category(value: object) -> str:

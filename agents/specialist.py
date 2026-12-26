@@ -8,6 +8,7 @@ Herramientas (permisos mínimos, en el código):
 """
 
 import asyncio
+import logging
 import operator
 import time
 from typing import Annotated, Any, TypedDict
@@ -25,6 +26,8 @@ from src.domain.models import DOMAINS, Domain, Prompt, SpecialistResult, TicketR
 from src.domain.stopping import Budget, StopReason, call_signature, limit_reached
 from src.infrastructure.chat_model import usage_of
 from src.infrastructure.pricing import cost_of
+
+logger = logging.getLogger(__name__)
 
 FALLBACK = {
     StopReason.MAX_STEPS: "No pude completar esta parte dentro del límite de pasos; la derivo a una persona de {domain}.",
@@ -75,6 +78,7 @@ class Specialist:
             try:
                 message = await self.llm.ainvoke(state["messages"], config)
             except Exception as error:  # noqa: BLE001 - el SDK ya reintentó los transitorios
+                logger.warning("Especialista %s: falló el LLM (%s)", self.domain.value, type(error).__name__)
                 return {"stop_reason": StopReason.ERROR.value, "messages": [AIMessage(content=f"error: {type(error).__name__}")]}
             return {
                 "messages": [message],

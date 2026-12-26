@@ -117,3 +117,16 @@ def test_seed_is_idempotent(repository):
 def test_explicit_duplicate_id_raises(repository):
     with pytest.raises(sqlite3.IntegrityError):
         repository.create(ANA, "IT", "duplicado", ticket_id="TICK-A1B2C3")
+
+
+async def test_request_id_makes_creation_idempotent_per_employee(repository):
+    key, text = "a1b2c3d4-0000", "No me funciona la VPN del hotel"
+    async with connect(repository) as gateway:
+        first = await gateway.create_ticket(ANA, "IT", text, key)
+        assert await gateway.create_ticket(ANA, "IT", text, key) == first
+        other = await gateway.create_ticket("luis.gomez@nubbix.com", "IT", text, key)
+        assert other["ticket_id"] != first["ticket_id"]  # la clave de otro empleado no da acceso a su ticket
+        assert (await gateway.create_ticket(ANA, "IT", text))["ticket_id"] != first["ticket_id"]
+        with pytest.raises(TicketServiceError) as error:
+            await gateway.create_ticket(ANA, "IT", text, "'; DROP")
+        assert error.value.code == "INVALID_ARGUMENT"

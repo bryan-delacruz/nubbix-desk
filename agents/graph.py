@@ -1,7 +1,7 @@
 """Grafo multi-agente de Nubbix Desk (LangGraph): orquestador + especialistas + HITL.
 
     START -> router --(fuera de alcance)--> out_of_scope -> finalize -> END
-                    --(error)--------------> router_error -> escalate -> finalize
+                    --(error o sin presupuesto)--> router_error -> escalate -> finalize
                     --(Send x dominio)-----> specialist (en paralelo) -> merge
     merge --(ticket propuesto)--> confirm_ticket (interrupt) -> create_ticket -> [escalate] -> finalize
           --(corte o sin respuesta)--> escalate -> finalize
@@ -19,6 +19,7 @@
 
 import operator
 import time
+import uuid
 from dataclasses import dataclass
 from typing import Annotated, Any, TypedDict
 
@@ -34,11 +35,13 @@ from agents.tool_runner import run_tool
 from agents.tools import DeskTools
 from src.domain.models import Domain, RouteDecision, SpecialistResult, TicketRequest
 from src.domain.ports import KnowledgeBase, TicketGateway
-from src.domain.stopping import Budget, StopReason
+from src.domain.stopping import Budget, StopReason, limit_reached
 from src.infrastructure.pricing import cost_of
 
 OUT_OF_SCOPE_ANSWER = "Solo puedo ayudarte con consultas de HR, IT y Finance de Nubbix. ¿Hay algo de eso en lo que te pueda ayudar?"
 ROUTER_ERROR_ANSWER = "No pude clasificar tu consulta. Intenta reformularla o escribe a la mesa de ayuda por Slack (#it-help)."
+EXHAUSTED_ANSWER = "Tu consulta llegó al límite de {limit} antes de que un especialista pudiera responderla."
+EXHAUSTED_LIMITS = {StopReason.MAX_STEPS: "pasos", StopReason.BUDGET: "costo", StopReason.TIMEOUT: "tiempo"}
 APPROVALS = {"si", "sí", "s", "yes", "y", "ok", "confirmo", "dale"}
 MAX_HISTORY_TURNS = 3  # memoria: últimas consultas del mismo hilo que ven el router y los especialistas
 MAX_HISTORY_ANSWER_CHARS = 400
@@ -81,10 +84,13 @@ def format_history(history: list[dict]) -> str:
 
 
 def split_budget(budget: Budget, steps_used: int, cost_used: float, branches: int) -> Budget:
-    """Lo que queda del presupuesto, repartido entre las ramas (mínimo 2 pasos: buscar y responder)."""
+    """Lo que queda del presupuesto, repartido entre las ramas. La suma nunca supera el total de la consulta.
+
+    dispatch ya comprobó que queda al menos un paso por rama.
+    """
     branches = max(branches, 1)
     return Budget(
-        max_steps=max(2, (budget.max_steps - steps_used) // branches),
+        max_steps=max(1, (budget.max_steps - steps_used) // branches),
         max_cost_usd=max(budget.max_cost_usd - cost_used, 1e-6) / branches,
         max_seconds=budget.max_seconds,
         max_tool_retries=budget.max_tool_retries,
@@ -124,8 +130,15 @@ def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver):
     router, specialists, knowledge, tickets = deps.router, deps.specialists, deps.knowledge, deps.tickets
     embedding_model, budget, hitl = deps.embedding_model, deps.budget, deps.hitl
 
+    def exhausted(state: DeskState) -> StopReason | None:
+        """Límite que impide despachar: hace falta al menos un paso por especialista."""
+        spent = limit_reached(state.get("steps", 0), state.get("cost_usd", 0.0), time.monotonic() - state["started_at"], budget)
+        if spent is None and state["route"] and budget.max_steps - state.get("steps", 0) < len(state["route"].domains):
+            return StopReason.MAX_STEPS
+        return spent
+
     async def route(state: DeskState, config: RunnableConfig) -> dict:
-        result = await router.classify(state["query"], format_history(state.get("history", [])), config)
+        result = await router.classify(state["query"], format_history(state.get("history", [])), config, budget.max_steps)
         return {
             "route": result.decision,
             "steps": len(result.usages),
@@ -138,6 +151,8 @@ def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver):
             return "router_error"
         if decision.intent == "out_of_scope":
             return "out_of_scope"
+        if exhausted(state):
+            return "router_error"
         share = split_budget(budget, state.get("steps", 0), state.get("cost_usd", 0.0), len(decision.domains))
         return [
             Send("specialist", SpecialistTask(domain=domain, query=state["query"], history=format_history(state.get("history", [])),
@@ -178,8 +193,9 @@ def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver):
             return {"answer": f"{answer}\n\nNo creé el ticket porque no lo confirmaste.", "stop_reason": StopReason.CANCELLED.value}
         created, update = [], {}
         for request in state["pending_tickets"]:
+            request_id = str(uuid.uuid4())  # la misma en el reintento: si la respuesta se perdió, no se duplica el ticket
             result, abort = await run_tool(
-                lambda req=request: tickets.create_ticket(state["employee_email"], req.domain.value, req.description),
+                lambda req=request, key=request_id: tickets.create_ticket(state["employee_email"], req.domain.value, req.description, key),
                 budget.max_tool_retries,
             )
             if abort or not isinstance(result, dict) or "ticket_id" not in result:
@@ -195,6 +211,9 @@ def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver):
         return {"answer": OUT_OF_SCOPE_ANSWER, "stop_reason": StopReason.OUT_OF_SCOPE.value}
 
     def router_error(state: DeskState) -> dict:
+        """Ningún especialista llegó a correr: la ruta es inválida o se agotó el presupuesto."""
+        if state.get("route") and (limit := exhausted(state)):
+            return {"answer": EXHAUSTED_ANSWER.format(limit=EXHAUSTED_LIMITS[limit]), "stop_reason": limit.value}
         return {"answer": ROUTER_ERROR_ANSWER, "stop_reason": StopReason.ERROR.value}
 
     def needs_escalation(state: DeskState) -> str:
@@ -206,7 +225,7 @@ def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver):
     async def escalate(state: DeskState, config: RunnableConfig) -> dict:
         results = state.get("results", [])
         reason = escalation_reason(state.get("stop_reason", ""), results) or "derivación"
-        can_spend = state.get("cost_usd", 0.0) < budget.max_cost_usd and time.monotonic() - state["started_at"] < budget.max_seconds
+        can_spend = limit_reached(state.get("steps", 0), state.get("cost_usd", 0.0), time.monotonic() - state["started_at"], budget) is None
         case, usages = await deps.escalator.summarize(state["query"], reason, results, can_spend, config)
         return {
             "escalation": case,

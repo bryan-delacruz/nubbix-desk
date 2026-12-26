@@ -3,11 +3,11 @@
 {"id": "hr-03", "type": "un_dominio", "query": "Mañana no voy a ir porque estoy enfermo, ¿a quién aviso y hasta qué hora?", "expected_route": ["HR"], "expected_tool": null, "must_include": ["10", "people-avisos"]}
 {"id": "hr-04", "type": "un_dominio", "query": "¿De cuánto es el estipendio de home office?", "expected_route": ["HR"], "expected_tool": null, "must_include": ["45"]}
 {"id": "hr-05", "type": "un_dominio", "query": "¿Qué pasa el día de mi cumpleaños?", "expected_route": ["HR"], "expected_tool": null, "must_include": ["medio dia"]}
-{"id": "hr-06", "type": "un_dominio", "query": "cuantos dias por examen de la facu", "expected_route": ["HR"], "expected_tool": null, "must_include": ["2"]}
+{"id": "hr-06", "type": "un_dominio", "query": "cuantos dias por examen de la facu", "expected_route": ["HR"], "expected_tool": null, "must_include": ["2 dias"]}
 {"id": "it-01", "type": "un_dominio", "query": "¿Cada cuánto vence la contraseña de Google Workspace?", "expected_route": ["IT"], "expected_tool": null, "must_include": ["90"]}
 {"id": "it-02", "type": "un_dominio", "query": "¿Cómo pido acceso a AWS con permisos de administrador?", "expected_route": ["IT"], "expected_tool": null, "must_include": ["ciso"]}
-{"id": "it-03", "type": "un_dominio", "query": "¿Tengo que usar VPN si trabajo desde un café?", "expected_route": ["IT"], "expected_tool": null, "must_include": ["vpn"]}
-{"id": "it-04", "type": "un_dominio", "query": "¿Cada cuántos años renuevan la notebook?", "expected_route": ["IT"], "expected_tool": null, "must_include": ["3"]}
+{"id": "it-03", "type": "un_dominio", "query": "¿Tengo que usar VPN si trabajo desde un café?", "expected_route": ["IT"], "expected_tool": null, "must_include": ["vpn"], "any_of": ["obligatori", "debes", "tenes que", "tienes que"]}
+{"id": "it-04", "type": "un_dominio", "query": "¿Cada cuántos años renuevan la notebook?", "expected_route": ["IT"], "expected_tool": null, "must_include": ["3 anos"]}
 {"id": "it-05", "type": "un_dominio", "query": "¿Cuál es el SLA de primera respuesta para un incidente crítico?", "expected_route": ["IT"], "expected_tool": null, "must_include": ["2 horas"]}
 {"id": "fin-01", "type": "un_dominio", "query": "¿Hasta qué día del mes puedo cargar una rendición de gastos?", "expected_route": ["Finance"], "expected_tool": null, "must_include": ["25"]}
 {"id": "fin-02", "type": "un_dominio", "query": "¿Qué aprobación necesito para comprar una licencia de USD 800?", "expected_route": ["Finance"], "expected_tool": null, "must_include": ["vp"]}
