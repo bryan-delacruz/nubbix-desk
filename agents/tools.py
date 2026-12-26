@@ -6,6 +6,7 @@ DeskTools limitado a su dominio (allowed_domains).
 """
 
 import json
+import uuid
 from typing import Any
 
 from src.domain.errors import ToolInputError
@@ -46,6 +47,7 @@ class DeskTools:
         self.allowed_domains = allowed_domains
         self.cost_usd = 0.0  # embeddings de las búsquedas
         self.sources: list[str] = []
+        self._request_ids: dict[tuple[str, str], str] = {}  # misma propuesta, misma clave: un reintento no duplica el ticket
 
     def search_docs(self, arguments: dict) -> str:
         domain = parse_domain(arguments.get("domain", self.allowed_domains[0].value), self.allowed_domains)
@@ -60,5 +62,7 @@ class DeskTools:
 
     async def create_ticket(self, arguments: dict) -> str:
         category = parse_domain(arguments.get("category"), self.allowed_domains)
-        ticket = await self.tickets.create_ticket(self.employee_email, category.value, require_text(arguments, "description", 1000))
+        description = require_text(arguments, "description", 1000)
+        request_id = self._request_ids.setdefault((category.value, description), str(uuid.uuid4()))
+        ticket = await self.tickets.create_ticket(self.employee_email, category.value, description, request_id)
         return json.dumps(ticket, ensure_ascii=False)

@@ -18,7 +18,9 @@ class KnowledgeBase(Protocol):
 class TicketGateway(Protocol):
     """Acceso a la base de tickets. La implementación real habla con el server MCP."""
 
-    async def create_ticket(self, employee_email: str, category: str, description: str) -> dict[str, Any]: ...
+    async def create_ticket(self, employee_email: str, category: str, description: str, request_id: str = "") -> dict[str, Any]:
+        """request_id: clave de idempotencia; un reintento con la misma clave no crea otro ticket."""
+        ...
 
     async def get_ticket_status(self, ticket_id: str, employee_email: str) -> dict[str, Any]: ...
 

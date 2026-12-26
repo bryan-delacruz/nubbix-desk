@@ -161,7 +161,7 @@ async def test_empty_query_rejected(prompt):
 def test_split_budget_shares_remaining():
     share = split_budget(Budget(max_steps=8, max_cost_usd=0.02), 1, 0.002, 2)
     assert share.max_steps == 3 and share.max_cost_usd == pytest.approx(0.009)
-    assert split_budget(Budget(max_steps=2), 2, 0, 3).max_steps == 2
+    assert split_budget(Budget(max_steps=8), 1, 0, 3).max_steps * 3 + 1 <= 8  # la suma no supera el total
 
 
 def test_merge_and_overall_stop():
@@ -230,6 +230,24 @@ async def test_cut_escalates_and_template_is_used_when_llm_fails(prompt):
     response = await desk.ask("q", EMAIL)
     assert response.stop_reason == "max_pasos" and response.escalation["team"] == "IT"
     assert "IT (max_pasos)" in response.escalation["summary"]
+
+
+async def test_template_is_used_when_escalator_llm_fails(prompt):
+    escalator_llm = FakeEscalatorLLM(RuntimeError("down"))
+    scripts = {Domain.HR: [ai("No encontré esa información en la documentación de HR.")]}
+    response = await make_desk([route(Domain.HR)], scripts, prompt, escalator_llm=escalator_llm)[0].ask("¿mudanza?", EMAIL)
+    assert escalator_llm.calls == 1 and "HR (respuesta)" in response.escalation["summary"]
+
+
+@pytest.mark.parametrize("max_steps", [1, 2, 3, 4, 8])
+@pytest.mark.parametrize("domains", [(Domain.HR,), (Domain.HR, Domain.IT, Domain.FINANCE)])
+async def test_max_steps_is_never_exceeded(prompt, max_steps, domains):
+    scripts = {domain: [ai("", [("search_docs", {"query": f"q{n}"})]) for n in range(10)] for domain in domains}
+    escalator_llm = FakeEscalatorLLM(CASE)
+    desk, _ = make_desk([route(*domains)], scripts, prompt, budget=Budget(max_steps=max_steps), escalator_llm=escalator_llm)
+    response = await desk.ask("q", EMAIL)
+    assert response.steps <= max_steps and response.stop_reason == "max_pasos"
+    assert response.answer and response.escalation is not None
 
 
 async def test_router_error_escalates_to_help_desk(prompt):
@@ -337,3 +355,48 @@ async def test_short_ticket_description_rejected_before_hitl(prompt):
     response = await desk.ask("ticket", EMAIL)
     assert response.ticket_id is None and tickets.created == []
     assert response.stop_reason == "respuesta"
+
+
+async def test_retry_after_lost_response_does_not_duplicate_ticket(prompt, tmp_path):
+    from mcp_server.repository import TicketRepository
+    from src.domain.errors import TicketServiceError
+
+    repository = TicketRepository(tmp_path / "t.db")
+
+    class LosesFirstResponse(FakeTickets):
+        async def create_ticket(self, employee_email, category, description, request_id=""):
+            ticket = repository.create(employee_email, category, description, request_id=request_id)
+            self.created.append(ticket["ticket_id"])
+            if len(self.created) == 1:
+                raise TicketServiceError("UNAVAILABLE", "timeout después de guardar")
+            return ticket
+
+    desk, tickets = make_desk([route(Domain.IT, intent="create_ticket")], ticket_scripts(), prompt, tickets=LosesFirstResponse())
+    response = await desk.ask("ticket vpn", EMAIL)
+    assert len(tickets.created) == 2 and len(set(tickets.created)) == 1  # dos llamadas, un solo ticket
+    assert response.ticket_id == tickets.created[0]
+
+
+async def test_missing_index_cause_is_logged(prompt, caplog):
+    from agents.tool_runner import run_tool
+    from src.domain.errors import IndexNotFoundError
+
+    def missing():
+        raise IndexNotFoundError("Corre primero: python -m ingest.ingest")
+
+    def leaky():
+        raise RuntimeError("detalle interno")
+
+    assert await run_tool(missing, 1) == (None, True) and "ingest.ingest" in caplog.text
+    assert await run_tool(leaky, 1) == (None, True) and "detalle interno" not in caplog.text
+
+
+async def test_invalid_credential_is_not_retried(prompt):
+    import httpx
+    import openai
+
+    request = httpx.Request("POST", "https://api.openai.com/v1/responses")
+    denied = openai.AuthenticationError("401", response=httpx.Response(401, request=request), body=None)
+    llm = FakeRouterLLM(denied, route(Domain.HR))
+    result = await Router(llm, "m", prompt).classify("q")
+    assert result.decision is None and len(llm.decisions) == 1  # no consumió el segundo intento

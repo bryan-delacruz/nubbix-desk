@@ -35,8 +35,9 @@ class McpTicketGateway:
     async def __aexit__(self, *exc) -> None:
         await self._client.__aexit__(*exc)
 
-    async def create_ticket(self, employee_email: str, category: str, description: str) -> dict[str, Any]:
-        return await self._call("create_ticket", {"employee_email": employee_email, "category": category, "description": description})
+    async def create_ticket(self, employee_email: str, category: str, description: str, request_id: str = "") -> dict[str, Any]:
+        return await self._call("create_ticket", {"employee_email": employee_email, "category": category,
+                                                  "description": description, "request_id": request_id})
 
     async def get_ticket_status(self, ticket_id: str, employee_email: str) -> dict[str, Any]:
         return await self._call("get_ticket_status", {"ticket_id": ticket_id, "employee_email": employee_email})

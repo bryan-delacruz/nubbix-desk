@@ -5,7 +5,7 @@ Uso:
     python -m mcp_server.server --transport streamable-http   # para probar con MCP Inspector
 
 Tools:
-- create_ticket(employee_email, category, description)
+- create_ticket(employee_email, category, description, request_id opcional)
 - get_ticket_status(ticket_id, employee_email)
 
 Cada respuesta es un objeto con "ok". Los errores son tipados:
@@ -27,6 +27,7 @@ from mcp_server.validation import (
     clean_category,
     clean_description,
     clean_email,
+    clean_request_id,
     clean_ticket_id,
 )
 
@@ -42,10 +43,14 @@ def build_server(repository: TicketRepository) -> MCPServer:
     server = MCPServer("nubbix-tickets", instructions="Base de tickets internos de Nubbix (IT, HR, Finance).")
 
     @server.tool()
-    def create_ticket(employee_email: str, category: str, description: str) -> dict:
-        """Crea un ticket en estado OPEN y devuelve su ID. category: IT, HR o Finance."""
+    def create_ticket(employee_email: str, category: str, description: str, request_id: str = "") -> dict:
+        """Crea un ticket en estado OPEN y devuelve su ID. category: IT, HR o Finance.
+
+        request_id (opcional): clave de idempotencia. Repetir la llamada con la misma clave devuelve el mismo ticket.
+        """
         try:
-            ticket = repository.create(clean_email(employee_email), clean_category(category), clean_description(description))
+            ticket = repository.create(clean_email(employee_email), clean_category(category), clean_description(description),
+                                       request_id=clean_request_id(request_id))
         except InvalidArgument as invalid:
             return error("INVALID_ARGUMENT", str(invalid))
         except Exception:

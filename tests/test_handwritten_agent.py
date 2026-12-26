@@ -132,3 +132,21 @@ async def test_internal_ticket_error_aborts(code):
 async def test_empty_final_answer_is_an_error():
     response = await agent(ScriptedModel(turn(""))).run("q")
     assert response.stop_reason == "error" and response.answer
+
+
+async def test_create_ticket_retry_reuses_request_id():
+    from src.domain.errors import TicketServiceError
+
+    keys = []
+
+    class Flaky(FakeTickets):
+        async def create_ticket(self, employee_email, category, description, request_id=""):
+            keys.append(request_id)
+            if len(keys) == 1:
+                raise TicketServiceError("UNAVAILABLE", "x")
+            return await super().create_ticket(employee_email, category, description, request_id)
+
+    tools = DeskTools(FakeKnowledge(), Flaky(), "ana@nubbix.com", "m")
+    model = ScriptedModel(turn("", ("create_ticket", {"category": "IT", "description": "VPN caída en el hotel"})), turn("Listo"))
+    response = await HandwrittenAgent(model, tools, _prompt(), Budget()).run("q")
+    assert response.ticket_id and len(keys) == 2 and keys[0] and keys[0] == keys[1]
