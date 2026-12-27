@@ -79,7 +79,7 @@ ingest/                 indexación del corpus por dominio
 tests/                  128 tests offline de pytest (sin red ni API keys)
 ```
 
-`src/domain` solo depende de Pydantic. El grafo recibe sus dependencias mediante inyección (`GraphDeps`), permitiendo pruebas 100 % determinísticas con fakes. Agregar un nuevo dominio solo requiere sumar el valor en `Domain`, su `DomainSpec` en `src/domain/models.py` y su descripción en `prompts/router.yaml`.
+`src/domain` solo depende de Pydantic. El grafo recibe sus dependencias mediante inyección (`GraphDeps`), permitiendo pruebas 100 % determinísticas con fakes. Agregar un nuevo dominio requiere sumar el valor en `Domain`, su `DomainSpec` en `src/domain/models.py`, su documento en el corpus (y volver a correr la ingesta), su descripción en `prompts/router.yaml` y su categoría de tickets en `mcp_server/validation.py`. El grafo no cambia.
 
 ---
 
@@ -228,6 +228,12 @@ python -m pytest --cov
 - **Checkpointer persistente:** `InMemorySaver` cubre sesiones locales; en producción se reemplazaría por Postgres/SQLite para aprobaciones asíncronas largas.
 - **Muestreo de evals:** 37 casos, tres corridas por sistema, con validación por palabras clave. Es una muestra chica y no mide si la respuesta es completa ni su redacción; en producción se sumarían casos y un juez LLM.
 - **Rate limiting en MCP:** Pendiente al escalar más allá de subproceso local `stdio`/`127.0.0.1`.
+- **La derivación no avisa a nadie:** La respuesta dice que la consulta se derivó a una persona, pero el caso solo queda en la respuesta JSON (`escalation`) y en la traza. No se crea un ticket ni se notifica al equipo; en producción se conectaría a una cola o a Slack.
+- **El tope de costo depende de precios conocidos:** Un modelo que no está en `src/infrastructure/pricing.py` se cuenta como USD 0, así que `MAX_COST_USD` nunca corta. Los límites de pasos y tiempo siguen activos.
+- **Los límites se revisan entre llamadas:** Una llamada en curso al LLM o a una herramienta no se interrumpe, por lo que una consulta puede pasarse de `MAX_SECONDS` o `MAX_COST_USD` antes del corte.
+- **Las respuestas parciales no se derivan:** Si todas las ramas terminan bien, solo se deriva cuando ningún especialista encontró respuesta. Si uno responde y otro no, el empleado recibe la respuesta parcial.
+- **Los evals no ejercitan la confirmación:** Corren con `hitl=False`, así que los tickets se crean sin pausa. La aprobación, el rechazo y la falta de entrada se cubren con los tests offline.
+- **Un dominio nuevo también toca el servidor MCP:** Las categorías de tickets son una lista fija (`CATEGORIES` en `mcp_server/validation.py`); un dominio que no esté ahí puede responder preguntas, pero no crear tickets.
 
 ## Uso de IA
 
