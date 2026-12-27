@@ -81,7 +81,7 @@ ingest/                 Per-domain document chunking and Chroma/BM25 indexing
 tests/                  128 offline pytest tests (no network or API keys)
 ```
 
-`src/domain` depends only on Pydantic. The graph receives all external dependencies through `GraphDeps` injection, keeping tests 100% deterministic with fakes. Adding a new domain requires only a `Domain` enum value, a `DomainSpec` in `src/domain/models.py`, and its description in `prompts/router.yaml`—the graph, tools, and evals adapt automatically.
+`src/domain` depends only on Pydantic. The graph receives all external dependencies through `GraphDeps` injection, keeping tests 100% deterministic with fakes. Adding a new domain requires a `Domain` enum value, a `DomainSpec` in `src/domain/models.py`, its corpus document (then re-run the ingestion), its description in `prompts/router.yaml`, and its ticket category in `mcp_server/validation.py`—the graph does not change.
 
 ---
 
@@ -289,6 +289,12 @@ python -m pytest --cov
 - **Eval sample size & grading:** 37 cases, three runs per system, with keyword-based `answer_ok` checks. That is a small sample, and it does not grade completeness or wording; a production suite would add cases and an LLM judge.
 - **Escalation trigger:** Detects unanswered responses via the specialist's refusal prefix (guarded by `esc-01` and `esc-02` regression tests).
 - **MCP rate limiting:** Not implemented yet since the server runs as a local stdio subprocess or bound strictly to `127.0.0.1`.
+- **Escalation is not delivered:** The reply says the query was handed to a person, but the case only exists in the JSON response (`escalation`) and the trace. No ticket is created and no team is notified; production would connect it to a queue or Slack.
+- **Cost limit depends on known prices:** A model missing from `src/infrastructure/pricing.py` is counted as USD 0, so `MAX_COST_USD` never triggers. The step and time limits still apply.
+- **Limits are checked between calls:** An LLM or tool call already in progress is not interrupted, so a query can go over `MAX_SECONDS` or `MAX_COST_USD` before it stops.
+- **Partial answers are not escalated:** When all branches finish normally, a case is escalated only if no specialist found an answer. If one answers and another does not, the employee gets the partial answer.
+- **Evals do not exercise the approval step:** They run with `hitl=False`, so tickets are created without a pause. Approval, rejection, and missing input are covered by the offline tests.
+- **A new domain also touches the MCP server:** Ticket categories are a fixed list (`CATEGORIES` in `mcp_server/validation.py`), so a domain missing from it can answer questions but cannot create tickets.
 
 ## Use of AI
 
