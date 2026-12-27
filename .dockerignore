@@ -1,0 +1,12 @@
+# Lista blanca: un archivo nuevo (como .env) nunca entra a la imagen por descuido.
+*
+!agents
+!ingest
+!mcp_server
+!prompts
+!src
+!data/corpus
+!requirements-runtime.txt
+**/__pycache__
+**/*.pyc
+**/.env*

@@ -108,6 +108,13 @@ class HybridKnowledgeBase:
         self._indexes.clear()
         return report
 
+    def is_ready(self) -> bool:
+        """True si el índice de cada dominio existe y corresponde al modelo de embeddings actual."""
+        try:
+            return all(self._index(domain)[1] for domain in DOMAINS)
+        except IndexNotFoundError:
+            return False
+
     def search(self, domain: Domain, query: str, top_k: int = 4) -> SearchResult:
         collection, chunks, bm25 = self._index(domain)
         if not chunks or bm25 is None:

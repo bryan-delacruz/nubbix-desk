@@ -12,6 +12,7 @@ import re
 import time
 import uuid
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 
 from langgraph.types import Command
 
@@ -51,6 +52,18 @@ def cited_sources(answer: str, retrieved: list[str]) -> list[str]:
     return [chunk_id for chunk_id in dict.fromkeys(CITATION.findall(answer)) if chunk_id in retrieved]
 
 
+@dataclass(frozen=True)
+class PendingApproval:
+    """Consulta pausada a la espera de una persona. Se retoma con `NubbixDesk.resume`."""
+
+    payload: dict
+    query: str
+    config: dict
+    trace_id: str
+    started: float
+    state: dict
+
+
 class NubbixDesk:
     def __init__(self, graph, tracer: Tracer, tags: list[str] | None = None):
         self.graph = graph
@@ -59,6 +72,18 @@ class NubbixDesk:
 
     async def ask(self, query: str, employee_email: str, approver: Approver = deny_by_default,
                   thread_id: str | None = None) -> DeskResponse:
+        """Corre la consulta completa: si se pausa, le pregunta al `approver` y la retoma."""
+        result = await self.start(query, employee_email, thread_id)
+        for _ in range(MAX_RESUMES):
+            if isinstance(result, DeskResponse):
+                return result
+            result = await self.resume(result, await approver(result.payload))
+        if isinstance(result, PendingApproval):
+            return self._response({**result.state, "stop_reason": "cancelado_por_usuario"}, result.query, result.trace_id, result.started)
+        return result
+
+    async def start(self, query: str, employee_email: str, thread_id: str | None = None) -> DeskResponse | PendingApproval:
+        """Corre hasta terminar o hasta que haga falta una aprobación (que puede llegar en otro request)."""
         employee_email = clean_email(employee_email)
         query = DELIMITER.sub("", query).strip()[:MAX_QUERY_CHARS]
         if not query:
@@ -73,16 +98,21 @@ class NubbixDesk:
             "run_name": "nubbix_desk",
             "metadata": {"langfuse_user_id": user_id, "langfuse_tags": ["nubbix-desk", *self.tags]},
         }
-        state = await self.graph.ainvoke(initial_state(query, employee_email), config)
-        for _ in range(MAX_RESUMES):
-            interrupts = state.get("__interrupt__")
-            if not interrupts:
-                break
-            answer = await approver(interrupts[0].value)
-            state = await self.graph.ainvoke(Command(resume=answer), config)
-        if state.get("__interrupt__"):
-            state = {**state, "stop_reason": "cancelado_por_usuario"}
+        return await self._advance(initial_state(query, employee_email), query, config, trace_id, started)
+
+    async def resume(self, pending: PendingApproval, decision: str) -> DeskResponse | PendingApproval:
+        return await self._advance(Command(resume=decision), pending.query, pending.config, pending.trace_id, pending.started)
+
+    async def _advance(self, step, query: str, config: dict, trace_id: str, started: float) -> DeskResponse | PendingApproval:
+        state = await self.graph.ainvoke(step, config)
         await asyncio.to_thread(self.tracer.flush)  # hace red: no bloquea otras consultas
+        interrupts = state.get("__interrupt__")
+        if interrupts:
+            return PendingApproval(interrupts[0].value, query, config, trace_id, started, state)
+        return self._response(state, query, trace_id, started)
+
+    @staticmethod
+    def _response(state: dict, query: str, trace_id: str, started: float) -> DeskResponse:
         decision = state.get("route")
         return DeskResponse(
             query=query,

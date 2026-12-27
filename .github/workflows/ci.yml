@@ -25,7 +25,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-          cache-dependency-glob: requirements.txt
+          cache-dependency-glob: requirements*.txt
 
       - name: Set up Python 3.12
         run: uv python install 3.12
@@ -37,3 +37,31 @@ jobs:
 
       - name: Run offline test suite
         run: .venv/bin/python -m pytest --cov
+
+  container:
+    name: Container smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker build -t nubbix-desk .
+
+      # Sin red ni key real: comprueba arranque, usuario sin privilegios, disco de solo lectura y autenticación.
+      - name: Run and check
+        run: |
+          docker run -d --name desk -p 8080:8080 --read-only --tmpfs /tmp --cap-drop ALL \
+            -e OPENAI_API_KEY=fake -e INGEST_ON_START=false -e API_TOKEN=ci-token-only-for-the-smoke-test nubbix-desk
+          curl -sf --retry 30 --retry-delay 1 --retry-all-errors localhost:8080/health
+          test "$(docker exec desk id -u)" = 10001
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/ready)" = 503
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8080/v1/ask -H 'content-type: application/json' -d '{"query":"hola"}')" = 401
+          docker stop desk
+          test "$(docker inspect -f '{{.State.ExitCode}}' desk)" = 0
+
+      - name: Container logs
+        if: failure()
+        run: docker logs desk

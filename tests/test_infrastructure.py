@@ -102,3 +102,10 @@ def test_redact_masks_emails_inside_arbitrary_objects():
     masked = redact([Send("specialist", {"employee_email": "ana.perez@nubbix.com"})])
     assert "nubbix.com" not in str(masked)
     assert redact(3) == 3 and redact(None) is None
+
+
+def test_knowledge_base_is_ready_only_after_ingest(tmp_path):
+    knowledge = HybridKnowledgeBase(FakeEmbedder(), tmp_path)
+    assert not knowledge.is_ready()
+    knowledge.ingest(load_corpus())
+    assert knowledge.is_ready()
